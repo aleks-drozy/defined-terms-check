@@ -83,3 +83,42 @@ Sections are added as the build goes on. Every figure here comes from a command 
   artifactId to change in the pom. It reaches no output. Changing it is a point for Alex before any push.
 - `OracleCaseTest` is written in the test engineer's step (plan step 6, which runs the comparison against the
   oracle files), not in a build module, so no builder's commit waits on a disagreement being settled.
+
+## Oracle step
+
+### Folder prepared for the oracle step (2026-11-23)
+
+- `C:\scratch\round2-oracle\defined-terms-check\` did not exist (`test -e` printed nothing), so nothing was
+  renamed. It was made in Git Bash from the files as committed in `f9c40fa`, with
+  `R=/c/Users/Alex/Projects/defined-terms-check` and `O=/c/scratch/round2-oracle/defined-terms-check`:
+
+  ```
+  mkdir -p "$O/drafts/clean-control"
+  cp "$R/USER_GUIDE.md" "$O/USER_GUIDE.md"
+  cp "$R/drafts/CHANGES.md" "$O/drafts/CHANGES.md"
+  cp "$R/drafts/clean-control/cover-page.md" "$R/drafts/clean-control/standard-terms.md" "$O/drafts/clean-control/"
+  cp <manager scratchpad>/BRIEF.md "$O/BRIEF.md"
+  ```
+
+- `cmp` showed each copied file identical to the repo's. No source code, no tests, and no saved source file:
+  spec section 8 lists only the user guide, the clean-control drafts, `CHANGES.md` and a brief.
+- Files given: `USER_GUIDE.md`, `drafts/clean-control/cover-page.md`, `drafts/clean-control/standard-terms.md`,
+  `drafts/CHANGES.md`, and `BRIEF.md` (written by the manager: where to work, what to write, the rules for the
+  edited draft, the delta format of spec section 8, and when it is done). The brief is not copied back.
+- Listing before the oracle step (`find . -type f | sort`, with sizes in bytes from `wc -c`):
+
+  ```
+  6741 ./BRIEF.md
+  17508 ./USER_GUIDE.md
+  3181 ./drafts/CHANGES.md
+  1759 ./drafts/clean-control/cover-page.md
+  7472 ./drafts/clean-control/standard-terms.md
+  ```
+
+- Expected back: `drafts/edited/cover-page.md`, `drafts/edited/standard-terms.md`, `drafts/CHANGES.md` with
+  the oracle's rows, `expected/edited.delta.txt`, `oracle/NOTES.md`.
+- Still to record at copy-back: the listing after, the copy-back command and the commit hash.
+
+## Disagreement log
+
+Empty until `OracleCaseTest` first runs.
