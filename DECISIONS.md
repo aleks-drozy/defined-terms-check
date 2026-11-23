@@ -505,8 +505,9 @@ Sections are added as the build goes on. Every figure here comes from a command 
   printed nothing, and `grep -c` found no carriage return in the file. Before committing, a scratch program (not
   committed, in `C:\scratch\defined-terms-m7\`) printed the finding keys of `Checker.review` on the clean control;
   sorted, `diff` against the eight keys listed under "Size checkpoint" printed nothing. It holds 8 findings, all
-  WARN: `SUMMARY 0 errors, 8 warnings`. Commit: `feat: text review, command line and clean-control golden file`;
-  its hash is added by the next commit, because a commit cannot hold its own hash.
+  WARN: `SUMMARY 0 errors, 8 warnings`. Commit: `feat: text review, command line and clean-control golden file`,
+  hash `8ce04dd8e66851cbc559e43ee695de82767d276c` (`git log -1 --format=%H` after it). This hash was added by the
+  next commit, because a commit cannot hold its own hash.
 - Checked: `java src\main\java\terms\Main.java review drafts\edited` exits 1 and prints a finding line for each of
   the seven active codes (18 findings, the counts per code listed under "Size checkpoint"). No disagreement with
   the oracle's files.
