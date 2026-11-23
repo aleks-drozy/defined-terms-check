@@ -367,6 +367,36 @@ Sections are added as the build goes on. Every figure here comes from a command 
   small draft and again on both real drafts; that is most of the difference. The figure is above the 2,250 of
   the size checkpoint that follows M6.
 
+### M6. UNDEFINED phrase rule (2026-11-23)
+
+- `terms.check`: `Phrases` (steps 1 to 4 of the guide's `UNDEFINED` section: `cut(text)` gives every candidate with
+  its words and span) and `UndefinedCheck` (steps 5 and 6), registered first in `Checker`, in `IssueCode` order.
+  Points the guide leaves open, each the plainest reading of its steps:
+  1. A word is one match of the bounded expression `[\p{L}\p{Nd}'-]+`. A run goes on while the text between two
+     words is spaces only, so a line feed, a tab or any other character ends it. A trailing `'s` or `'` is dropped
+     with `'s?$`; only a lower-case `'s`, as the guide writes it.
+  2. A candidate's text is its words joined by one space. Its span runs from its first word to the end of its last
+     word after the possessive is dropped, so a finding on `Receiving Party's` covers `Receiving Party`.
+  3. A word is capitalised when its first character is an upper-case letter, so a word that starts with an
+     apostrophe or a hyphen (a list marker `-` is such a word) is not, and ends a run. `A` in `Annex A` is a
+     capitalised word (`oracle/NOTES.md`, gaps, item 7).
+  4. The sentence start and heading tests are made at the candidate's own first word, after trimming, so
+     `The Receiving Party` at a sentence start is a counted use of `Receiving Party` (`oracle/NOTES.md`, gaps,
+     item 1). Link text is cut like any other text (gaps, item 5).
+  5. A use lies inside a definition when its span is within the term of a definition in the same file (offset to
+     offset plus the term's length): the quoted term, or a field's heading or label name. Signature table lines
+     are skipped; a run never crosses a line, so the test is made at the candidate's start.
+  6. A candidate is a defined term when any definition has exactly its text. The finding covers the first counted
+     use; its detail is `N counted uses and no definition`.
+- Checked against the oracle: a scratch program (not committed) listed every candidate on both drafts with each
+  occurrence marked counted or not, in the layout of the oracle's helper output (`work/scan-clean.txt` and
+  `work/scan-edited.txt` in the oracle's scratch folder, read only). `diff` against both printed nothing. With this
+  module the multiset difference of the keys of both drafts is exactly the 11 `+` lines and the 1 `-` line of
+  `expected/edited.delta.txt`. `UndefinedPhraseTest` keeps the `UNDEFINED` keys of both drafts. No disagreement.
+- Size: `java src/main/java/terms/Main.java counts` printed 2517 counted Java lines after this module, against
+  2299 after M5, so the module added 218 lines (118 main, 100 test) against its budget of 200. It was simplified
+  once before this figure (from 224 added). `UndefinedPhraseTest` has ten cases where the plan asks for at least eight.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.
