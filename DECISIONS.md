@@ -179,8 +179,10 @@ Sections are added as the build goes on. Every figure here comes from a command 
   in the test engineer's step (plan step 6), as S2 says. The points the oracle settled where the guide is open
   are under "Gaps and ambiguities" in `oracle/NOTES.md`; any that disagree with the checker go to the
   disagreement log below.
-- Commit: `test: edited draft and expected changes from the oracle step`. Its hash is recorded by the next
-  commit, because a commit cannot hold its own hash.
+- Commit: `test: edited draft and expected changes from the oracle step`, hash
+  `59b71a58fa0170ae39bb1c13a0628b80de750a64` (`git rev-parse HEAD` after it). This line was added by the next
+  commit, because a commit cannot hold its own hash. `git show HEAD:<path> | cmp - "$O/<path>"` showed each
+  committed file identical to the oracle's.
 
 ## Disagreement log
 
