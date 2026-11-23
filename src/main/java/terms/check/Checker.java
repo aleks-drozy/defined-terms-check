@@ -16,7 +16,8 @@ import terms.structure.CoverPage;
 /** Runs every check over one agreement. */
 public final class Checker {
 
-    private static final List<Check> CHECKS = List.of(new UnusedCheck(), new DefinedTwiceCheck(), new CaseCheck());
+    private static final List<Check> CHECKS = List.of(new UnusedCheck(), new DefinedTwiceCheck(), new CaseCheck(),
+            new BrokenXrefCheck(), new MissingCoverFieldCheck(), new BlankCheck(), new UsedBeforeDefinedCheck());
 
     /** File names sort as plain strings, the order the reader gives the files. */
     private static final Comparator<Finding> ORDER = Comparator.comparing(Finding::file)

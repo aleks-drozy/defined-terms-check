@@ -27,6 +27,8 @@ public record ReviewInput(Agreement agreement, ClauseIndex clauses, List<CoverFi
         SourceFile file = file(fileName);
         String where = Where.of(file, clauses, fields, start);
         int offset = file.rawOffset()[start];
-        return new Finding(code, severity, fileName, where, offset, file.rawEnd(end) - offset, subject, detail);
+        // An empty span, such as an empty link, maps to an empty raw span; rawEnd would end before the markup.
+        int length = end > start ? file.rawEnd(end) - offset : 0;
+        return new Finding(code, severity, fileName, where, offset, length, subject, detail);
     }
 }

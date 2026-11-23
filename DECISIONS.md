@@ -329,6 +329,44 @@ Sections are added as the build goes on. Every figure here comes from a command 
   once before this figure (from 343 added). The checks on the real drafts in each test class are most of the
   difference.
 
+### M5. Reference and blank checks, hand-written slot (2026-11-23)
+
+- `terms.check`: `BrokenXrefCheck`, `MissingCoverFieldCheck`, `BlankCheck` and an empty `UsedBeforeDefinedCheck`,
+  all registered in `Checker`. Points the guide leaves open, each the plainest reading of its section:
+  1. `BROKEN_XREF`: one bounded regular expression, a word boundary, `Section`, `Clause` or `Paragraph` with that
+     spelling, exactly one space, one to nine digits, an optional `.` and one to nine digits, and an optional
+     `(x)`. References are read in every file, the cover page included, and skipped in the signature table
+     (`oracle/NOTES.md`, gaps, item 4). Numbers are compared exactly, so clause `2.1` does not make `Section 2`
+     valid. The detail says either that the clause has no such sub-clause, or that there is no such clause and
+     which clauses the agreement has (first and last in reading order).
+  2. `MISSING_COVER_FIELD`: only links in body documents count, and a field must have exactly the link's text. An
+     empty link names no field, so it fires with an empty subject. `ReviewInput.finding` now gives an empty span
+     length 0: before, `rawEnd` of an empty span ended before the removed tags and the length came out negative.
+     `MissingCoverFieldCheckTest` checks it.
+  3. `BLANK` rule 1: brackets do not nest. A `[` opens a bracket, a `[` inside an open bracket is plain text, the
+     next `]` on the line closes it, and a line feed drops an open bracket; a `]` with nothing open is ignored. So
+     `[Clause [2]]` gives one finding, `[Clause [2]`. The checkbox exception compares the whole bracket with `[x]`,
+     `[X]` and `[ ]` wherever it is on a line, as the guide words it. The scan is one pass over the text.
+  4. `BLANK` rules 2 and 3 read `CoverField.value()` and `CoverField.groups()` from M2: a heading field with
+     `Label:` lines always has a value, so only its label fields can be empty. A rule 2 finding covers the field
+     name. A rule 3 finding, one per group with no box or more than one ticked, covers the group's checkbox lines;
+     its where is the field that owns the group and its subject that field's name.
+  5. `UsedBeforeDefinedTest` is one test method, disabled with the message the plan gives. Its two drafts are the
+     subfolders `used-first` and `defined-first` of `src/test/drafts/used-before-defined/`, because the reader
+     reads one folder as one agreement and ignores subfolders. `used-first` also names a cover page field above
+     its heading, which the guide exempts. The guide does not yet say where the finding points; the test expects
+     it at the first use, with the term as subject, and whoever writes the check may change that and the guide
+     together.
+- Checked against the oracle: a scratch program like M4's (not committed) printed the multiset
+  difference of the keys of both drafts against `expected/edited.delta.txt`. Every line was produced except the
+  `UNDEFINED` line, whose check is M6, and nothing else was produced. The test classes keep the check for each
+  new code on both drafts: the clean control has none of these three codes. No disagreement.
+- Size: `java src/main/java/terms/Main.java counts` printed 2299 counted Java lines after this module, against
+  1993 before it, so the module added 306 lines (141 main, 165 test) against its budget of 230. Three look-alike
+  tests were merged into one before this figure (from 312 added). Each test class tests the named cases on a
+  small draft and again on both real drafts; that is most of the difference. The figure is above the 2,250 of
+  the size checkpoint that follows M6.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.
