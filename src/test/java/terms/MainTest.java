@@ -26,10 +26,13 @@ class MainTest {
     }
 
     @Test
-    void theDemoPrintsTheHeaderWordForWordThenBothSampleReviewsAndExitsZero() {
+    void theDemoPrintsTheHeaderWordForWordBothSampleReviewsAndThePathsOfTheHtmlReviewsItWrote() {
         String header = "DEFINED TERMS CHECK | offline | Not legal advice | Not an Irish precedent"
                 + " | recognised definition patterns: see USER_GUIDE.md\n";
-        assertEquals(new Run(0, header + SampleOutput.edited() + "\n" + SampleOutput.clean()), run("demo"));
+        String paths = "HTML review: report/edited/review.html\nHTML review: report/clean-control/review.html\n"
+                + "how to read it: USER_GUIDE.md\n";
+        String expected = header + SampleOutput.edited() + "\n" + SampleOutput.clean() + "\n" + paths;
+        assertEquals(new Run(0, expected), run("demo"));
     }
 
     @Test

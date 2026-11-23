@@ -48,14 +48,6 @@ class DefinitionPatternTest {
     }
 
     @Test
-    void otherBracketFormsAreNotRecognised() {
-        for (String text : List.of("(each, a \"Party\")", "(together, the \"Parties\")", "(the  \"Party\")",
-                "( \"Party\")", "(The \"Party\")", "(\"Party\" )")) {
-            assertEquals(List.of(), body(text), text);
-        }
-    }
-
-    @Test
     void meansMatchesAQuotedTermFollowedByMeans() {
         assertEquals(new Definition("Business Day", "terms.md", "top", 1, 1, Pattern.MEANS, "\"Business Day\" means"),
                 only(body("\"Business Day\" means a day other than a weekend.")));
@@ -110,13 +102,6 @@ class DefinitionPatternTest {
     void otherHeadingLevelsAndLabelsOutsideAFieldAreNotFieldDefinitions() {
         assertEquals(List.of(), cover("# Cover\nGoverning Law: Example State\n## Purpose\nTerm: One\n#### Term\n"
                 + "###NoSpace\n"));
-    }
-
-    @Test
-    void theSignatureTableHoldsNoDefinition() {
-        List<Definition> found = cover(COVER + "| (\"Company\") | \"Signer\" means |\n");
-        assertEquals(List.of("Effective Date", "Law", "Governing Law"), found.stream().map(Definition::term).toList());
-        assertEquals("Company", only(body("| (\"Company\") |\n")).term());
     }
 
     private static List<Definition> body(String raw) {

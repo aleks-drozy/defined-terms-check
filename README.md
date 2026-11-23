@@ -1,0 +1,209 @@
+# Defined Terms Check
+
+Reads a contract draft and lists defined terms that are missing, unused, defined twice or written inconsistently, plus broken references and unfilled blanks.
+
+- Not legal advice.
+- Not an Irish precedent: the sample agreement is a US-style mutual NDA.
+- Reads Markdown and plain text only; Word files (tracked changes, fields, automatic numbering) are the first next step.
+
+There is no screenshot. This is the text review of the edited sample draft, as `.\demo.cmd sample edited` prints it.
+The demo also writes it as a marked-up page, `report/edited/review.html`, and `USER_GUIDE.md` says how to read it.
+
+```
+DRAFT drafts/edited (derived from Common Paper Mutual NDA v1.0, CC BY 4.0; changes in drafts/CHANGES.md)
+TERM                          DEFINED IN                                  USES  ISSUES
+MNDA                          cover-page.md top                             25  DEFINED_TWICE (WARN)
+Cover Page                    cover-page.md top                              9  DEFINED_TWICE (WARN), CASE (WARN)
+Standard Terms                cover-page.md top                              6  -
+Purpose                       cover-page.md Purpose                          3  -
+Effective Date                cover-page.md Effective Date                   3  CASE (WARN)
+MNDA Term                     cover-page.md MNDA Term                        1  BLANK (ERROR)
+Term of Confidentiality       cover-page.md Term of Confidentiality          1  -
+Governing Law & Jurisdiction  cover-page.md Governing Law & Jurisdiction     0  UNUSED (WARN)
+Governing Law                 cover-page.md Governing Law                    3  -
+Jurisdiction                  cover-page.md Jurisdiction                     3  BLANK (ERROR)
+MNDA Modifications            cover-page.md MNDA Modifications               1  -
+Disclosing Party              standard-terms.md cl 1                        13  -
+Receiving Party               standard-terms.md cl 1                        11  DEFINED_TWICE (ERROR), CASE (WARN)
+Confidential Information      standard-terms.md cl 1                        19  CASE (WARN)
+Representatives               standard-terms.md cl 2                         0  UNUSED (WARN)
+FINDINGS
+WARN   UNDEFINED (possible)  cover-page.md MNDA Modifications  "CC BY": 2 counted uses and no definition
+WARN   UNDEFINED (possible)  standard-terms.md cl 6  "Business Days": 2 counted uses and no definition
+WARN   UNUSED                cover-page.md Governing Law & Jurisdiction  "Governing Law & Jurisdiction": no body document uses or links to this cover page field
+WARN   UNUSED                standard-terms.md cl 2  "Representatives": never used outside its own definition
+WARN   DEFINED_TWICE         standard-terms.md cl 1  "MNDA": check they agree: also defined in cover-page.md at top
+WARN   DEFINED_TWICE         standard-terms.md cl 1  "Cover Page": check they agree: also defined in cover-page.md at top
+ERROR  DEFINED_TWICE         standard-terms.md cl 2  "Receiving Party": defined again in this file; the first definition here is at cl 1
+WARN   CASE (review)         cover-page.md MNDA Modifications  "effective date": written with other capitals than the defined term Effective Date
+WARN   CASE (review)         standard-terms.md cl 1  "receiving party": written with other capitals than the defined term Receiving Party
+WARN   CASE (review)         standard-terms.md cl 1  "cover page": written with other capitals than the defined term Cover Page
+WARN   CASE (review)         standard-terms.md cl 7  "confidential information": written with other capitals than the defined term Confidential Information
+WARN   CASE (review)         standard-terms.md cl 8  "CONFIDENTIAL INFORMATION": written with other capitals than the defined term Confidential Information
+ERROR  BROKEN_XREF           standard-terms.md cl 6  "Section 6(d)": clause 6 has no sub-clause (d)
+ERROR  BROKEN_XREF           standard-terms.md cl 10  "Section 12": no clause 12; the agreement has clauses 1 to 11
+ERROR  MISSING_COVER_FIELD   standard-terms.md cl 11  "Notice Address": the cover page has no field named "Notice Address"
+ERROR  BLANK                 cover-page.md Effective Date  "[date of last signature]": bracketed text left unfilled
+ERROR  BLANK                 cover-page.md MNDA Term  "MNDA Term": 2 of 2 boxes ticked; tick exactly one
+ERROR  BLANK                 cover-page.md Jurisdiction  "Jurisdiction": the cover page field has no value
+NOTE UNDEFINED is a heuristic: each such phrase is a possible defined term to check
+SUMMARY 7 errors, 11 warnings
+```
+
+The checks are fixed rules, not an LLM.
+Law Society of Ireland guidance (December 2025, item 3): asking an LLM to "verify defined terms, or cross-check defined terms across documents" is not suitable.
+
+What this shows:
+
+- testing a legal tool on an edited draft and an unedited control draft
+- a working prototype that runs offline from one command
+- a user guide for the people who read its output
+- an exit code a document workflow can stop on
+- Java and JUnit 5
+
+Commissioned by Alex. Researched, chosen, designed, written and tested by AI agents.
+
+## How to run
+
+```
+.\demo.cmd
+.\demo.cmd review drafts\edited --html report\edited
+.\mvnw.cmd -B verify
+```
+
+Other systems: `./demo.sh` and `./mvnw -B verify`. Demo needs JDK 22 or newer.
+
+`review` exits 0 when it finds no ERROR, 1 when it finds at least one, and 2 when the folder cannot be read, so
+a document workflow can stop on it. `USER_GUIDE.md` lists every issue code with an example and what to do.
+
+Demo time: not measured yet. The clean-clone rehearsal records the demo median and a `java Hello.java` baseline
+median in `evidence/timings.txt`, and both figures are copied here from that file.
+
+## The edited draft
+
+The block at the top is the edited draft's text review. The edited draft is the clean control below with
+deliberate slips added by a separate agent; each edit is a row in `drafts/CHANGES.md`. After `.\demo.cmd`, open
+`report/edited/review.html` to see each finding highlighted in the draft as written.
+
+## The clean control, as it came out
+
+The clean control is the Common Paper text with its cover page filled in with fictional values; every change is
+a row in `drafts/CHANGES.md`. Its review, as `.\demo.cmd sample clean` prints it:
+
+```
+DRAFT drafts/clean-control (derived from Common Paper Mutual NDA v1.0, CC BY 4.0; changes in drafts/CHANGES.md)
+TERM                          DEFINED IN                                  USES  ISSUES
+MNDA                          cover-page.md top                             25  DEFINED_TWICE (WARN)
+Cover Page                    cover-page.md top                              9  DEFINED_TWICE (WARN), CASE (WARN)
+Standard Terms                cover-page.md top                              6  -
+Purpose                       cover-page.md Purpose                          3  -
+Effective Date                cover-page.md Effective Date                   4  -
+MNDA Term                     cover-page.md MNDA Term                        1  -
+Term of Confidentiality       cover-page.md Term of Confidentiality          1  -
+Governing Law & Jurisdiction  cover-page.md Governing Law & Jurisdiction     0  UNUSED (WARN)
+Governing Law                 cover-page.md Governing Law                    3  -
+Jurisdiction                  cover-page.md Jurisdiction                     3  -
+MNDA Modifications            cover-page.md MNDA Modifications               0  UNUSED (WARN)
+Disclosing Party              standard-terms.md cl 1                        13  -
+Receiving Party               standard-terms.md cl 1                        12  CASE (WARN)
+Confidential Information      standard-terms.md cl 1                        19  CASE (WARN)
+FINDINGS
+WARN   UNDEFINED (possible)  cover-page.md MNDA Modifications  "CC BY": 2 counted uses and no definition
+WARN   UNUSED                cover-page.md Governing Law & Jurisdiction  "Governing Law & Jurisdiction": no body document uses or links to this cover page field
+WARN   UNUSED                cover-page.md MNDA Modifications  "MNDA Modifications": no body document uses or links to this cover page field
+WARN   DEFINED_TWICE         standard-terms.md cl 1  "MNDA": check they agree: also defined in cover-page.md at top
+WARN   DEFINED_TWICE         standard-terms.md cl 1  "Cover Page": check they agree: also defined in cover-page.md at top
+WARN   CASE (review)         standard-terms.md cl 1  "receiving party": written with other capitals than the defined term Receiving Party
+WARN   CASE (review)         standard-terms.md cl 1  "cover page": written with other capitals than the defined term Cover Page
+WARN   CASE (review)         standard-terms.md cl 8  "CONFIDENTIAL INFORMATION": written with other capitals than the defined term Confidential Information
+NOTE UNDEFINED is a heuristic: each such phrase is a possible defined term to check
+SUMMARY 0 errors, 8 warnings
+```
+
+What each finding is:
+
+- `UNDEFINED` "CC BY": false positive. It is the licence name in the notice line at the end of each file, not a
+  term the agreement uses.
+- `UNUSED` "Governing Law & Jurisdiction": false positive. The heading groups the `Governing Law` and
+  `Jurisdiction` fields, which clause 9 links to; nothing links to the heading itself.
+- `UNUSED` "MNDA Modifications": a real point, and a small one. No clause of the standard terms refers to this
+  field; only the cover page's opening paragraph says that modifications are made on the cover page.
+- `DEFINED_TWICE` "MNDA": a real point to review. The cover page and the standard terms each define the term,
+  and the warning asks the reader to check that the two definitions agree.
+- `DEFINED_TWICE` "Cover Page": a real point to review, for the same reason.
+- `CASE` "receiving party": false positive. The words in lower case are the description that the definition
+  straight after them names: `the receiving party ("Receiving Party")`.
+- `CASE` "cover page": false positive, the same pattern: `a cover page incorporating these Standard Terms
+  ("Cover Page")`.
+- `CASE` "CONFIDENTIAL INFORMATION": false positive. The disclaimer in clause 8 is written all in capitals, a
+  common style for disclaimers, and the guide does not exempt text in capitals.
+
+The Common Paper standard terms contain no numeric cross-references, so broken references show only on the
+edited draft.
+
+## Numbers
+
+From `.\demo.cmd counts`:
+
+```
+Java lines (non-blank, non-comment, src/main plus src/test): 2883 in 72 files (cap 3450)
+Longest line: 120 characters at src/main/java/terms/check/UndefinedCheck.java:55 (limit 120)
+Largest class: 107 lines in src/main/java/terms/define/UseFinder.java (limit 200)
+```
+
+## How it works
+
+Reading. Every `.md` and `.txt` file in the folder is read as UTF-8, in name order, and a file whose name starts
+with `cover-page` is the cover page. Curly quotes, non-breaking spaces, bold markers, HTML tags and `<label>`
+helper text are normalised in memory. An offset map leads from each normalised character back to the raw file,
+so every finding points at the text as written.
+
+Structure. In a body document, a line that starts `5.` or `2.1` starts a numbered clause, and `(a)` marks a
+lettered sub-clause. On the cover page, each `###` heading and each `Label:` line is a field with a value,
+checkbox lines form option groups, and the signature table is skipped.
+
+Definitions. Exactly three patterns are recognised: a quoted term in brackets, `("Term")` or `(the "Term")`;
+`"Term" means` or `"Term" shall mean`; and every cover page field name. Nothing else is guessed. Uses are
+matched ignoring case, longest term first, and a `coverpage_link` span is a use of its field.
+
+Checks. There is one class per issue code. `BROKEN_XREF`, `MISSING_COVER_FIELD`, `BLANK` and a `DEFINED_TWICE`
+inside one file are errors. `UNUSED`, `CASE`, a `DEFINED_TWICE` across files and the `UNDEFINED` heuristic are
+warnings. `USED_BEFORE_DEFINED` is an empty slot whose test is disabled.
+
+HTML review. `--html` writes the draft as written, HTML-escaped, with each finding in a `<mark>` whose title
+gives the code, severity and detail. A finding inside another is nested in it, and two that overlap partly are
+drawn as adjacent pieces. The list of issues below the draft links to each highlight. The page has no script
+and loads nothing from anywhere.
+
+## How the tests were checked
+
+- The edited draft and its expected findings (`expected/edited.delta.txt`) were written by a separate agent from
+  the user guide and the clean draft, in a folder without the code. Its working for each line is in
+  `oracle/NOTES.md`.
+- `OracleCaseTest` is to compare the edited draft's findings, minus the clean control's, with that file.
+  `MetamorphicTest` is to make seeded edits with a known effect: rename a term everywhere, remove a definition,
+  add an unused definition, blank a cover page value. Neither is written yet at this commit; both come in the
+  test step.
+- The clean control is the false-alarm check. Its review is committed as `expected/clean-control.report.txt`
+  exactly as first printed, and `CleanControlGoldenTest` compares every run with it.
+- Disagreements between the checker and the expected findings are logged in `DECISIONS.md`, with which side
+  changed.
+
+## Limits
+
+- Word files are not read: tracked changes, comments, fields and automatic numbering are the first next step.
+- Drafting styles beyond the three definition patterns are not recognised, for example a definitions list
+  written without `means`.
+- `UNDEFINED` is a heuristic. It never reports a capitalised phrase used once, treats a plural as a different
+  phrase, and can flag a name such as "CC BY".
+- One agreement at a time: separate agreements are not read together.
+- No judgement of meaning, adequacy or enforceability.
+- The signature table is not checked.
+- `KNOWN_GAP` lines: none in `expected/edited.delta.txt` at this commit.
+- Built and run on JDK 26 only. The workflow in `.github/workflows/ci.yml` has not been run.
+
+## Licence
+
+The code is under the MIT licence in `LICENSE`. The sample agreement in `drafts/` is derived from the Common
+Paper Mutual NDA v1.0 (CC BY 4.0), created by a committee of attorneys per Common Paper. `NOTICE.md` has the
+attribution and `drafts/CHANGES.md` lists every change.

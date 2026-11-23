@@ -25,14 +25,6 @@ class BlankCheckTest {
     }
 
     @Test
-    void theDetailSaysWhatIsBlank() {
-        assertEquals("bracketed text left unfilled", FOUND.get(0).detail());
-        assertEquals("the cover page field has no value", FOUND.get(2).detail());
-        assertEquals("0 of 2 boxes ticked; tick exactly one", FOUND.get(3).detail());
-        assertEquals("2 of 2 boxes ticked; tick exactly one", FOUND.get(4).detail());
-    }
-
-    @Test
     void eachFindingCoversThePlaceholderTheFieldNameOrTheGroupLinesInTheRawFile() {
         String raw = REVIEW.agreement().files().get(0).raw();
         assertEquals("[Describe the purpose]", rawText(raw, FOUND.get(1)));

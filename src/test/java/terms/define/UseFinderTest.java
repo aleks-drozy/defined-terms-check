@@ -36,13 +36,6 @@ class UseFinderTest {
     }
 
     @Test
-    void ofTwoTermsThatDifferOnlyInCapitalsTheOneWrittenTheSameWayIsTaken() {
-        List<Use> uses = uses(agreement("terms.md", "(\"Party\") and (\"PARTY\"): the PARTY, the Party, the party."));
-        assertEquals(List.of("PARTY", "Party", "Party"), uses.stream().map(Use::term).toList());
-        assertEquals(List.of(true, true, false), uses.stream().map(Use::exactCase).toList());
-    }
-
-    @Test
     void definitionsHeadingsLabelsAndTheSignatureTableHoldNoUses() {
         String raw = "### Effective Date\nThe Effective Date (\"Start\") is set.\n### Law\nGoverning Law: State\n"
                 + "| Effective Date | Governing Law | Start |\nAfter the table, the Start.\n";

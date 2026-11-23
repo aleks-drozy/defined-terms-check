@@ -1,7 +1,7 @@
 # Notice
 
-The sample agreement in `drafts/` is derived from the Common Paper Mutual NDA v1.0 (CC BY 4.0), created by a
-committee of attorneys per Common Paper.
+The sample agreement in `drafts/` is derived from the Common Paper Mutual NDA v1.0 (CC BY 4.0),
+created by a committee of attorneys per Common Paper.
 
 - Licence: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
 - Sources, saved for offline use on 2026-11-22:

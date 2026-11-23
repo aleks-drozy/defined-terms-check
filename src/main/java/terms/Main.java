@@ -10,6 +10,7 @@ import terms.check.Severity;
 import terms.read.DraftReadException;
 import terms.read.DraftReader;
 import terms.report.Counts;
+import terms.report.HtmlReport;
 import terms.report.SampleOutput;
 import terms.report.TextReport;
 
@@ -18,7 +19,10 @@ public final class Main {
 
     static final String HEADER = "DEFINED TERMS CHECK | offline | Not legal advice | Not an Irish precedent"
             + " | recognised definition patterns: see USER_GUIDE.md";
-    static final String USAGE = "usage: [demo] | review <folder> | sample edited|clean | codes | counts";
+    static final String USAGE = "usage: [demo] | review <folder> [--html <folder>] | sample edited|clean | codes"
+            + " | counts";
+    static final String EDITED_PAGE = "report/edited/review.html";
+    static final String CLEAN_PAGE = "report/clean-control/review.html";
 
     private Main() {
     }
@@ -39,11 +43,13 @@ public final class Main {
         String command = args.length == 0 ? "demo" : args[0];
         try {
             if (command.equals("demo") && args.length <= 1) {
-                out.print(HEADER + "\n" + SampleOutput.edited() + "\n" + SampleOutput.clean());
-                return 0;
+                return demo(out);
             }
             if (command.equals("review") && args.length == 2) {
-                return review(Path.of(args[1]), out);
+                return review(Path.of(args[1]), null, out);
+            }
+            if (command.equals("review") && args.length == 4 && args[2].equals("--html")) {
+                return review(Path.of(args[1]), Path.of(args[3], "review.html"), out);
             }
             if (command.equals("sample") && args.length == 2 && args[1].equals("edited")) {
                 out.print(SampleOutput.edited());
@@ -53,7 +59,7 @@ public final class Main {
                 out.print(SampleOutput.clean());
                 return 0;
             }
-        } catch (DraftReadException e) {
+        } catch (DraftReadException | UncheckedIOException e) {
             out.print(command + ": " + e.getMessage() + "\n");
             return 2;
         }
@@ -68,8 +74,23 @@ public final class Main {
         return 2;
     }
 
-    private static int review(Path folder, PrintStream out) {
+    /** The header, both sample reviews, then the paths of their HTML reviews. It exits 0 whatever it finds. */
+    private static int demo(PrintStream out) {
+        out.print(HEADER + "\n");
+        review(Path.of(SampleOutput.EDITED), Path.of(EDITED_PAGE), out);
+        out.print("\n");
+        review(Path.of(SampleOutput.CLEAN), Path.of(CLEAN_PAGE), out);
+        out.print("\nHTML review: " + EDITED_PAGE + "\nHTML review: " + CLEAN_PAGE + "\n");
+        out.print("how to read it: USER_GUIDE.md\n");
+        return 0;
+    }
+
+    /** Prints the text review and, when page is not null, writes the HTML review to it. Returns the exit code. */
+    private static int review(Path folder, Path page, PrintStream out) {
         Review review = Checker.review(DraftReader.read(folder));
+        if (page != null) {
+            HtmlReport.write(review, page);
+        }
         out.print(TextReport.format(review));
         return TextReport.count(review, Severity.ERROR) > 0 ? 1 : 0;
     }

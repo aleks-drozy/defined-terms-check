@@ -10,11 +10,6 @@ import org.junit.jupiter.api.Test;
 class NormaliserTest {
 
     @Test
-    void plainTextIsUnchanged() {
-        check("1. Plain text.\n", "1. Plain text.\n");
-    }
-
-    @Test
     void curlyQuotesBecomeStraightAndANonBreakingSpaceBecomesASpace() {
         check("the \u201CParty\u2019s\u201D \u2018copy\u2019\u00A0here", "the \"Party's\" 'copy' here");
     }

@@ -515,6 +515,74 @@ Sections are added as the build goes on. Every figure here comes from a command 
   2380 before it, so the module added 260 lines (146 main, 114 test), its budget, and ends at its ceiling of 2,640.
   No cut from the list under "Size checkpoint" was needed.
 
+### M8. HTML review, README and drift tests (2026-11-23)
+
+- `terms.report.HtmlReport`: `write(Review, Path)` and a package-private `page(Review)`. Points the spec and the
+  guide leave open, each the plainest reading:
+  1. The page is the heading, a `Not legal advice` line, each file in a `<pre>` under its name, then the issue list
+     (`<ol>`) in report order (file, offset, code). Finding i of the review, counting from 1, has the anchor id `fi`
+     on its first piece, every piece has the class `fi`, and the title is `CODE SEVERITY: detail`, as the guide's
+     "How to read the HTML review" says. Each list item links to `#fi` and gives severity, code, file, where, the
+     subject in quotes and the detail. No terms index (cut at the size checkpoint).
+  2. Highlighting: the raw file is cut at every start and end of a finding. Each piece sits inside the marks of the
+     findings that cover it, outer first (by offset, then the longer first). Marks are kept open while they still
+     cover the next piece; from the first that does not, they are closed and the rest opened again. So a finding
+     inside another is nested in its mark, and one that overlaps another partly comes out as adjacent pieces. A
+     finding with length 0 (an empty link for `MISSING_COVER_FIELD`) gets an empty mark with its id at its offset,
+     so its link in the list still has a target.
+  3. Everything taken from the draft (file text, names, where, subject, detail) goes through one `escape` that
+     writes `&`, `<`, `>`, `"` and `'` as entities. The only style is one inline rule, `pre{white-space:pre-wrap}`,
+     so long lines wrap; nothing is fetched. A line feed is written after `<pre>` because a browser drops the first
+     one, which keeps a file that starts with a blank line as written.
+  4. `review <folder> --html <folder>` writes `<folder>/review.html` and exits as `review` does. A page that cannot
+     be written prints `review: cannot write <path>` and exits 2, like a read error. The demo prints the header, the
+     edited review, an empty line, the clean review, an empty line, `HTML review: report/edited/review.html`,
+     `HTML review: report/clean-control/review.html` and `how to read it: USER_GUIDE.md`. `MainTest` checks it.
+- Tests: `HtmlSafetyTest` (through `review --html` on a draft in a temporary folder holding a script tag inside a
+  placeholder, `&`, quotes, an apostrophe and a Markdown link; and the two demo pages, whose own web addresses must
+  be text only, with a quoted detail escaped inside a title), `HighlightOffsetTest` (reads the page with a small
+  tokenising regular expression and collects the unescaped text inside each finding's marks; every finding on both
+  drafts, then a hand-built review with a nested finding, a partial overlap and an empty finding, because a scratch
+  program listing the spans of both drafts showed no two findings that overlap), `ReadmeBlocksTest` (each of
+  `sample edited`, `sample clean` and `counts` as a whole fenced block) and `ReadmeFirstScreenTest` (no prose
+  sentence over 25 words above the first `## ` line, with code blocks and headings left out and a sentence ending
+  after `.`, `?` or `!` and a space, at a blank line or at a list item; no test count anywhere; the first screen
+  holds the `sample edited` block and says there is no screenshot; and a case showing a long sentence and a test
+  count are both caught).
+- README: written to spec section 12. Points for the reviewers:
+  1. The three lines come straight after the first line and before the `sample edited` block, not after it as the
+     outline orders them: `sample edited` prints 38 lines (`wc -l`), and criterion 21 needs the three lines in the
+     first 40 lines. Criterion 24 is met by the text fallback: the first screen says there is no screenshot.
+  2. The line per clean-control finding (real point or false positive, and why) was written by the builder agent
+     from reading the drafts. It is a judgement for the honesty reviewer to check, not a measured result.
+  3. No demo time is given: the README says it is not measured yet and comes from `evidence/timings.txt` after the
+     DevOps step. That step replaces the sentence with the two medians from that file.
+  4. "How the tests were checked" says `OracleCaseTest` and `MetamorphicTest` are not written yet at this commit.
+     The test engineer's step rewrites that bullet once they exist.
+  5. The role line is the spec's draft, for Alex to confirm before any push.
+  6. The numbers block must equal `counts`, so every later step that changes Java code updates it, or
+     `ReadmeBlocksTest` fails.
+- Guide: "How to read the HTML review" matched what was built (it already put the terms index in the text review
+  only). Two sentences were added: how a nested, an overlapping and an empty highlight are drawn, and, under "How to
+  run it on a folder", the two paths the demo writes. Neither has any bearing on a finding.
+- `NOTICE.md`: the attribution sentence was rewrapped so that "created by a committee of attorneys per Common Paper"
+  sits on one line. Criterion 21 greps for it line by line and found 0 in `NOTICE.md` before. No word changed.
+- Size: `java src/main/java/terms/Main.java counts` printed 2997 after the first draft of this module and 2953 after
+  one simplification (the id of a finding's first piece read from its offset instead of a tracking array, a
+  tokenising pattern in the test, one regular expression for the sentence split), over the ceiling of 2,850. A
+  second trim of this module's own code gave 2933: `review --html` no longer prints the page path, `MainTest` no
+  longer checks that the demo pages exist (`HtmlSafetyTest` reads both), and the `ReadmeBlocksTest` case that only
+  exercised `String.contains` was dropped. Then the next cuts listed under "Size checkpoint" were applied, all five,
+  in order: `NormaliserTest.plainTextIsUnchanged`; `DefinitionPatternTest.otherBracketFormsAreNotRecognised` and
+  `theSignatureTableHoldsNoDefinition`; `BlankCheckTest.theDetailSaysWhatIsBlank`; the two `SentencesTest` methods
+  named there; `UseFinderTest.ofTwoTermsThatDifferOnlyInCapitalsTheOneWrittenTheSameWayIsTaken`. That gave 2886,
+  and merging three lines in the new tests gave the final figure, `2883 in 72 files (cap 3450)`: 243 above the
+  2640 after M7 with the cuts counted in, against a budget of 210, so 33 over the ceiling after every listed cut,
+  and 84 percent of the cap. As "Size
+  checkpoint" says, the step stops here and the manager decides. The build was green before and after the cuts.
+- Checked: `.\mvnw.cmd -B verify` gave BUILD SUCCESS with 99 tests, 0 failures, 0 errors and 1 skipped, and
+  `.\demo.cmd` exited 0 printing the header and both HTML paths. No disagreement with the oracle's files.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.

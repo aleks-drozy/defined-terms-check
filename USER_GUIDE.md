@@ -21,7 +21,8 @@ One agreement is one folder. From the repo root:
 - Either, without the script: `java src/main/java/terms/Main.java review <folder> [--html <folder>]`
 
 `review` prints the text review. With `--html <folder>` it also writes `review.html` into that folder.
-`codes` prints the table of issue codes below. With no command, the demo runs on the two sample drafts.
+`codes` prints the table of issue codes below. With no command, the demo runs on the two sample drafts and
+writes their HTML reviews to `report/edited/review.html` and `report/clean-control/review.html`.
 The scripts need JDK 22 or newer.
 
 ## What it reads
@@ -314,7 +315,9 @@ use a phrase, and any later addition is recorded in `DECISIONS.md` with its reas
 ## How to read the HTML review
 
 `review.html` shows each file of the draft as written, with every finding highlighted. Hover over a highlight
-to see its code, severity and detail. Below the drafts is the list of issues, each linked to its highlight.
+to see its code, severity and detail. A highlight inside another is drawn inside it, and two that overlap
+partly are drawn as adjacent pieces with the same title. A finding that covers no text, such as an empty link,
+has an empty highlight at its place. Below the drafts is the list of issues, each linked to its highlight.
 The terms index (each defined term, where it is defined, how many exact uses it has and its issues) is in the
 text review that `review` prints, not in the HTML page. The page is a single file with no script and no
 external resource, so it opens offline.
