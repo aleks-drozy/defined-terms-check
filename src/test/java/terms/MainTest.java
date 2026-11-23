@@ -6,45 +6,55 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import terms.report.Counts;
+import terms.report.SampleOutput;
 
 class MainTest {
 
-    @Test
-    void demoPrintsOneLineAndExitsZero() {
+    /** One run of the command line: its exit code and everything it printed. */
+    record Run(int code, String out) {
+    }
+
+    /** Runs Main with these arguments, as the other command line tests do. */
+    static Run run(String... args) {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
-        int code = Main.run(new String[] {"demo"}, out);
-        assertEquals(0, code);
-        assertEquals(Main.DEMO_LINE, bytes.toString(StandardCharsets.UTF_8).strip());
+        int code = Main.run(args, out);
+        return new Run(code, bytes.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void theDemoPrintsTheHeaderWordForWordThenBothSampleReviewsAndExitsZero() {
+        String header = "DEFINED TERMS CHECK | offline | Not legal advice | Not an Irish precedent"
+                + " | recognised definition patterns: see USER_GUIDE.md\n";
+        assertEquals(new Run(0, header + SampleOutput.edited() + "\n" + SampleOutput.clean()), run("demo"));
     }
 
     @Test
     void noArgumentsRunsTheDemo() {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
-        int code = Main.run(new String[] {}, out);
-        assertEquals(0, code);
-        assertEquals(Main.DEMO_LINE, bytes.toString(StandardCharsets.UTF_8).strip());
+        assertEquals(run("demo"), run());
+    }
+
+    @Test
+    void sampleEditedAndSampleCleanPrintTheSampleReviews() {
+        assertTrue(SampleOutput.edited().startsWith("DRAFT drafts/edited (derived from Common Paper"));
+        assertEquals(new Run(0, SampleOutput.edited()), run("sample", "edited"));
+        assertEquals(new Run(0, SampleOutput.clean()), run("sample", "clean"));
     }
 
     @Test
     void countsPrintsTheNumbersBlockWithTheCapAndExitsZero() {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
-        int code = Main.run(new String[] {"counts"}, out);
-        String printed = bytes.toString(StandardCharsets.UTF_8);
-        assertEquals(0, code);
-        assertEquals(Counts.block(), printed);
-        assertTrue(printed.contains("(cap 3450)"), printed);
+        Run counts = run("counts");
+        assertEquals(new Run(0, Counts.block()), counts);
+        assertTrue(counts.out().contains("(cap 3450)"), counts.out());
     }
 
     @Test
-    void anUnknownCommandIsBadUsage() {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
-        assertEquals(2, Main.run(new String[] {"nonsense"}, out));
-        assertEquals(Main.USAGE, bytes.toString(StandardCharsets.UTF_8).strip());
+    void anUnknownCommandOrAMissingArgumentIsBadUsage() {
+        for (String[] args : List.of(new String[] {"nonsense"}, new String[] {"review"}, new String[] {"sample"})) {
+            assertEquals(new Run(2, Main.USAGE + "\n"), run(args));
+        }
     }
 }

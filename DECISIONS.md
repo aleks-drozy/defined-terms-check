@@ -463,6 +463,57 @@ Sections are added as the build goes on. Every figure here comes from a command 
   escaping and offset tests, the "not legal advice" and Word-gap lines, `NOTICE.md` and `CHANGES.md`, the README
   drift tests, the ASCII tests.
 
+## Modules after the size checkpoint
+
+### M7. Text review and command line (2026-11-23)
+
+- `terms.report`: `TextReport` (`format`, and `count(review, severity)` for the exit code) and `SampleOutput`
+  (`edited()`, `clean()`, and the two folder names as constants). `terms.Main`: `demo`, `review <folder>`,
+  `sample edited|clean`, `codes` and `counts`. Nothing under `terms.read`, `terms.structure`, `terms.define` or
+  `terms.check` changed. Points the spec and the guide leave open, each the plainest reading:
+  1. The source line is `DRAFT <folder>`. Only the two sample folders, named exactly `drafts/edited` and
+     `drafts/clean-control` (forward slashes, as the reader gives the name), add `(derived from Common Paper Mutual
+     NDA v1.0, CC BY 4.0; changes in drafts/CHANGES.md)`, so a user's own draft is never said to come from it.
+  2. Terms index: one row per term at its first definition in reading order. `DEFINED IN` is that definition's file
+     and where. `USES` counts exact uses in every file, links included when written with the same capitals (the
+     guide's "How to read the HTML review" calls them exact uses). `ISSUES` lists each code and severity of the
+     findings whose subject is the term ignoring case, in `IssueCode` order, so `CASE` findings show against their
+     term; `-` when there are none. The columns are as wide as the longest term and place.
+  3. A finding line is the severity, the code with `(possible)` for `UNDEFINED` and `(review)` for `CASE`, the file
+     name as the guide gives it (with its extension, where the spec's example shape drops it), the where, the
+     subject in double quotes and the check's own detail. Findings are grouped in `IssueCode` order and keep the
+     report order inside a group. When there is an `UNDEFINED` finding, a `NOTE` line says the code is a heuristic,
+     because spec section 5.4 says the report says so. Then `SUMMARY <e> errors, <w> warnings`.
+  4. ASCII: the finished text is passed through one loop that writes any character at or above 128 as a Java
+     style escape with four upper-case hex digits. The sample drafts are ASCII, so this loop has no test of its own;
+     the brief allowed no case beyond the four test classes and the `MainTest` update.
+  5. `Main` prints every line with an explicit line feed, never `println`, so the output is the same on Windows
+     (the `counts` error line was changed the same way). A `DraftReadException` prints `<command>: <message>` and
+     exits 2. A wrong number of arguments prints the usage line and exits 2. The demo is the header, the edited
+     draft's review, an empty line and the clean control's review; the HTML paths are M8's.
+- Tests: `CleanControlGoldenTest`, `ExitCodeTest` (three cases), `AsciiOutputTest` and `FixturePathCaseTest`, and
+  `MainTest` rewritten around a small `run(args)` helper the other command line tests share. `FixturePathCaseTest`
+  reads every Java file under `src` for string literals that are data paths (`drafts/...`, `src/test/drafts/...`,
+  `expected/...`, or an upper-case `.md` name), checks it found the two sample folders and the golden file, and
+  checks each against `toRealPath()` relative to the repo root.
+- Golden file `expected/clean-control.report.txt`: first `.\mvnw.cmd -B verify` with everything else in place gave
+  99 tests with 2 errors, both `NoSuchFileException` for the golden file (`CleanControlGoldenTest` and
+  `FixturePathCaseTest`), and every other test passing. Then, in Windows PowerShell from the repo root,
+  `java src\main\java\terms\Main.java review drafts\clean-control` printed the review and exited 0. Its text was
+  saved by the agent's file editor as UTF-8 with line feeds, not by shell redirection, and committed as printed. In
+  Git Bash, `java src/main/java/terms/Main.java review drafts/clean-control | cmp - expected/clean-control.report.txt`
+  printed nothing, and `grep -c` found no carriage return in the file. Before committing, a scratch program (not
+  committed, in `C:\scratch\defined-terms-m7\`) printed the finding keys of `Checker.review` on the clean control;
+  sorted, `diff` against the eight keys listed under "Size checkpoint" printed nothing. It holds 8 findings, all
+  WARN: `SUMMARY 0 errors, 8 warnings`. Commit: `feat: text review, command line and clean-control golden file`;
+  its hash is added by the next commit, because a commit cannot hold its own hash.
+- Checked: `java src\main\java\terms\Main.java review drafts\edited` exits 1 and prints a finding line for each of
+  the seven active codes (18 findings, the counts per code listed under "Size checkpoint"). No disagreement with
+  the oracle's files.
+- Size: `java src/main/java/terms/Main.java counts` printed `2640 in 67 files (cap 3450)` after this module, against
+  2380 before it, so the module added 260 lines (146 main, 114 test), its budget, and ends at its ceiling of 2,640.
+  No cut from the list under "Size checkpoint" was needed.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.

@@ -1,0 +1,27 @@
+DRAFT drafts/clean-control (derived from Common Paper Mutual NDA v1.0, CC BY 4.0; changes in drafts/CHANGES.md)
+TERM                          DEFINED IN                                  USES  ISSUES
+MNDA                          cover-page.md top                             25  DEFINED_TWICE (WARN)
+Cover Page                    cover-page.md top                              9  DEFINED_TWICE (WARN), CASE (WARN)
+Standard Terms                cover-page.md top                              6  -
+Purpose                       cover-page.md Purpose                          3  -
+Effective Date                cover-page.md Effective Date                   4  -
+MNDA Term                     cover-page.md MNDA Term                        1  -
+Term of Confidentiality       cover-page.md Term of Confidentiality          1  -
+Governing Law & Jurisdiction  cover-page.md Governing Law & Jurisdiction     0  UNUSED (WARN)
+Governing Law                 cover-page.md Governing Law                    3  -
+Jurisdiction                  cover-page.md Jurisdiction                     3  -
+MNDA Modifications            cover-page.md MNDA Modifications               0  UNUSED (WARN)
+Disclosing Party              standard-terms.md cl 1                        13  -
+Receiving Party               standard-terms.md cl 1                        12  CASE (WARN)
+Confidential Information      standard-terms.md cl 1                        19  CASE (WARN)
+FINDINGS
+WARN   UNDEFINED (possible)  cover-page.md MNDA Modifications  "CC BY": 2 counted uses and no definition
+WARN   UNUSED                cover-page.md Governing Law & Jurisdiction  "Governing Law & Jurisdiction": no body document uses or links to this cover page field
+WARN   UNUSED                cover-page.md MNDA Modifications  "MNDA Modifications": no body document uses or links to this cover page field
+WARN   DEFINED_TWICE         standard-terms.md cl 1  "MNDA": check they agree: also defined in cover-page.md at top
+WARN   DEFINED_TWICE         standard-terms.md cl 1  "Cover Page": check they agree: also defined in cover-page.md at top
+WARN   CASE (review)         standard-terms.md cl 1  "receiving party": written with other capitals than the defined term Receiving Party
+WARN   CASE (review)         standard-terms.md cl 1  "cover page": written with other capitals than the defined term Cover Page
+WARN   CASE (review)         standard-terms.md cl 8  "CONFIDENTIAL INFORMATION": written with other capitals than the defined term Confidential Information
+NOTE UNDEFINED is a heuristic: each such phrase is a possible defined term to check
+SUMMARY 0 errors, 8 warnings
