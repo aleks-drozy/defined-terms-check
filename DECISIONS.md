@@ -258,6 +258,45 @@ Sections are added as the build goes on. Every figure here comes from a command 
   test) against its budget of 230. The code was simplified once before this figure (from 452 added); the three
   test classes, including the checks on the real drafts, are most of the difference.
 
+### M3. Definitions and uses (2026-11-23)
+
+- `terms.define`: `Pattern`, `Definition`, `DefinitionFinder`, `Use` and `UseFinder`, as `docs/BUILD_PLAN.md` M3
+  gives them. Points the guide leaves open, each the plainest reading of "The three definition patterns" and
+  "Uses":
+  1. Patterns 1 and 2 are two bounded regular expressions. The quoted term is a capital letter and at most 59
+     more characters, none a quote or a line feed. `the` is matched in lower case only, with single spaces and no
+     space inside the brackets, so `(The "Party")` and `( "Party")` are not recognised. `DefinitionFinder` writes
+     the regular expression class in full, because the spec names the enum `Pattern`.
+  2. A definition's offset is the term's first character. Its wording is the whole match for patterns 1 and 2
+     and the field value for pattern 3; a field's where is its own name. Definitions are in reading order: files
+     in name order, then position, the three patterns merged.
+  3. The guide says every check skips the signature table, so a quoted term there is no definition.
+  4. The span that holds no use is the term itself. Quotes and heading marks hold no letter, so for matching this
+     is the same as the guide's "quoted term with its quotes" and "heading line".
+  5. Uses: distinct terms, longest first; at each position with no letter or digit before it, the longest term
+     written there ignoring case, with no letter or digit after it and no skipped character inside (a
+     definition, a link's text, a signature table line). Of two terms that differ only in capitals, the one
+     written the same way is taken, so each is exact where it is written.
+  6. A link is one use. Its term is the defined term equal to the link's text ignoring case, preferring the same
+     capitals, so a link written with other capitals is a non-exact use, as reading its text would give. A link
+     to a name with no definition keeps that name as its term (exact, via link); `MISSING_COVER_FIELD` is the
+     check for it. A link inside a definition or the signature table gives no use, and its text is skipped
+     either way.
+  7. The line of a scanned use is counted as the scan passes line feeds, so the scan stays linear on long input.
+- Checked against the oracle's reading without running any check: the edited draft gives the definitions
+  `oracle/NOTES.md` section 1 lists plus the two cl 2 edits (`DefinitionPatternTest` keeps this). A scratch
+  program, not committed, listed for both drafts the terms with no exact use (fields counting body documents
+  only) and the non-exact uses of multi-word terms that do not start a sentence. They are the `UNUSED` and `CASE`
+  points the notes rely on: clean `Governing Law & Jurisdiction` and `MNDA Modifications`, `receiving party` and
+  `cover page` (cl 1) and `CONFIDENTIAL INFORMATION` (cl 8); edited the same with `MNDA Modifications` gone and
+  `Representatives`, `effective date` (cover page) and `confidential information` (cl 7) added. No disagreement.
+- For later builders: the agent's Write and Edit tools again turned `\u201C` escapes into the characters; they
+  were put back with `perl -CSD`, writing the backslash as `\x5C`, and checked with `grep`.
+- Size: `java src/main/java/terms/Main.java counts` printed 1683 counted Java lines after this module, against
+  1289 after M2, so the module added 394 lines (170 main, 224 test) against its budget of 260. The link lookup
+  was simplified once. `DefinitionPatternTest` has 15 cases where criterion 9 needs 12, and both test classes
+  check the real drafts; that is most of the difference.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.
