@@ -297,6 +297,38 @@ Sections are added as the build goes on. Every figure here comes from a command 
   was simplified once. `DefinitionPatternTest` has 15 cases where criterion 9 needs 12, and both test classes
   check the real drafts; that is most of the difference.
 
+### M4. Checker and the definition checks (2026-11-23)
+
+- `terms.check`: `Finding` (with `key()`), `ReviewInput`, `Check`, `Review`, `Checker`, `UnusedCheck`,
+  `DefinedTwiceCheck` and `CaseCheck`, as `docs/BUILD_PLAN.md` M4 gives them. Points the guide leaves open, each the
+  plainest reading of its section:
+  1. Checks build findings through `ReviewInput.finding`, which takes a start and end in the normalised text, takes
+     the where with `Where.of` at the start, and maps the span to the raw file: `offset` is `rawOffset[start]` and
+     `length` is `rawEnd(end) - offset`, so a term written `("**Term**")` is highlighted without its bold markers.
+  2. `Checker` sorts by file name as a plain string (the reader's order), then raw offset, then `IssueCode` order.
+     The sort is stable, so findings that tie keep the order the checks ran in. `Review.findingsOf(code)` returns
+     the findings of one code in that order, for the tests and the text report.
+  3. `UNUSED`: a term counts as a cover page field when a field has that name, even if it also has a quoted
+     definition, so only its uses and links in body documents count. A link counts whatever its capitals (the
+     guide says "no link"). The finding is at the term of its first definition in reading order.
+  4. `DEFINED_TWICE`: terms are compared with the same capitals. A definition is an ERROR when any earlier
+     definition of the term is in its own file, even when the very first one is in another file. The ERROR detail
+     names the where of the first definition in the same file; the WARN detail starts `check they agree` and names
+     the file and where of the first definition.
+  5. `CASE`: a term of two or more words is one with a space in it. The sentence-start and heading tests are made at
+     the use's first character. A link written with other capitals is a use like any other, so it can fire. The
+     subject is the normalised text of the use, the text as written less any removed markup.
+- Small drafts for the tests are in `src/test/drafts/unused/`, `src/test/drafts/defined-twice/` and
+  `src/test/drafts/case/`, each with the cases that fire and the look-alikes that must not.
+- Checked against the oracle: a scratch program (not committed) reviewed both drafts and printed the multiset
+  difference of the keys. For these three codes it gave exactly lines 4, 5, 6, 7 and 10 of
+  `expected/edited.delta.txt`, and the clean control's findings for these codes are the ones `oracle/NOTES.md`
+  section 1 lists. Each test class keeps that check for its code on both drafts. No disagreement.
+- Size: `java src/main/java/terms/Main.java counts` printed 1993 counted Java lines after this module, against
+  1683 before it, so the module added 310 lines (172 main, 138 test) against its budget of 250. It was simplified
+  once before this figure (from 343 added). The checks on the real drafts in each test class are most of the
+  difference.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.
