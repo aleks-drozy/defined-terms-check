@@ -4,29 +4,35 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
-import terms.report.SampleOutput;
 
 /**
  * Criteria 11 and 24: no prose sentence above the README's first level-2 heading has more than 25 words, the README
- * never states a JUnit test count, and with no screenshot the first screen shows the edited draft's text review.
+ * never states a JUnit test count, and the first screen shows the screenshot of the edited draft's HTML review.
  */
 class ReadmeFirstScreenTest {
 
     /** A number of tests, or a "Tests run:" figure as Maven prints it. */
     private static final Pattern TEST_COUNT = Pattern.compile("(?i)\\b\\d+\\s+(junit\\s+)?tests?\\b|tests run:\\s*\\d");
 
+    /** The image line of spec section 12, item 2, with its alt text. */
+    private static final String SCREENSHOT = "![The edited sample NDA with each issue highlighted](docs/review.png)";
+
     @Test
-    void theFirstScreenHasShortSentencesAndTheEditedReviewAndSaysThereIsNoScreenshot() throws IOException {
+    void theFirstScreenHasShortSentencesAndShowsTheScreenshotOfTheEditedReview() throws IOException {
         String readme = ReadmeBlocksTest.readme();
         assertEquals(List.of(), problems(readme));
         String firstScreen = readme.split("\n## ", 2)[0];
-        assertTrue(firstScreen.contains("```\n" + SampleOutput.edited() + "```\n"), firstScreen);
-        assertTrue(firstScreen.contains("There is no screenshot"), firstScreen);
+        assertTrue(firstScreen.contains(SCREENSHOT), firstScreen);
+        byte[] png = Files.readAllBytes(Path.of("docs/review.png"));
+        assertEquals("PNG", new String(png, 1, 3, StandardCharsets.US_ASCII));
     }
 
     @Test

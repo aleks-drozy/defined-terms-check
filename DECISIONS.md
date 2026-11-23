@@ -855,6 +855,48 @@ Adversarial review:
   element, already listed for Alex under S1, S2 and R26. The screenshot command in spec section 17 item 7 was not
   run, because the screenshot was cut at the size checkpoint (criterion 24 is met by the text fallback).
 
+## Docs step (plan step 10, 2026-11-23)
+
+- Run by a technical writer agent from the finished code at commit `4e403716ddd494b873c6acc14a96cdf75af9a835`,
+  following spec section 12. No file under `src/main`, no draft, no oracle file, no golden file and no guide rule
+  changed.
+- Screenshot: item 1 of the cut applied at the size checkpoint is taken back. Plan step 10 says this repo takes
+  its screenshot here, the brief for this step asked for it, and R2-D20 gives the reason (a recruiter will not
+  clone and run anything). The image adds no counted Java line. The cut was made at the 65 percent checkpoint,
+  not over the cap, and `counts` stays under the cap after this step (below).
+- Command, run in Windows PowerShell on 2026-11-23 from the repo root, straight after `.\demo.cmd` exited 0, with
+  the working tree clean at commit `4e403716ddd494b873c6acc14a96cdf75af9a835`:
+
+  ```
+  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --no-first-run --user-data-dir="C:\scratch\edge-headless-profile" --window-size=1280,900 --screenshot="C:\Users\Alex\Projects\defined-terms-check\docs\review.png" "file:///C:/Users/Alex/Projects/defined-terms-check/report/edited/review.html"
+  ```
+
+  The scratch profile folder did not exist before the run. Edge wrote `docs/review.png`, 63204 bytes, 1280 by 900
+  pixels (read from the PNG header with `od`), and no Edge process with that profile was left running. The agent
+  that took it looked at the image: it is the HTML review of `drafts/edited`, not an error page, showing the
+  page heading, the not-legal-advice line and `cover-page.md` as written, with highlights on the Effective Date
+  placeholder, both ticked MNDA Term boxes, the Governing Law & Jurisdiction heading, the empty Jurisdiction label,
+  "effective date" and "CC BY". The standard terms and the issue list are below the window; the README says so.
+  The main code is the same in the commit that adds the image, so the picture matches it.
+- `ReadmeFirstScreenTest`: its first case checked the text fallback of criterion 24 (the `sample edited` block
+  above the first `## ` and the words "There is no screenshot"), which is wrong once the image exists. It now
+  checks the other branch of the criterion: the image line with the alt text of spec section 12, item 2, above the
+  first `## `, and `docs/review.png` starting with the PNG signature. The sentence-length and test-count checks are
+  unchanged, and `ReadmeBlocksTest` still checks the `sample edited` block as a whole, now under "The edited draft".
+- README, in spec section 12 order: title and first line; the image; the three lines (README lines 7 to 9, inside
+  criterion 21's first 40 lines); what a legal applications team gets, the marked-up draft and `USER_GUIDE.md`;
+  the Law Society sentence as before; "What this shows" as before; the role line word for word as R2-D38 gives
+  it, after a lead-in that marks it as a draft for Alex to confirm. The `sample edited` block moved to "The edited
+  draft", with a sentence saying the HTML page leaves out the terms index. The numbers block was replaced with the
+  `counts` output after the test change, `3353 in 75 files (cap 3450)`, against 3349 in the README block that
+  `ReadmeBlocksTest` checked at `4e40371`. The `sample edited` and `sample clean` blocks are as printed at this
+  commit (the demo run above). The four metamorphic lines matched this step's verify output, and the two timing
+  medians match `evidence/timings.txt`.
+- Checked: `.\mvnw.cmd -B verify` gave BUILD SUCCESS with 0 failures, 0 errors and 1 skipped
+  (`UsedBeforeDefinedTest`). The spec's greps for criteria 17 to 21 gave the results the criteria ask for.
+- Left as it is: `docs/BUILD_PLAN.md` still says the screenshot is cut, as the plan stood at the time; this entry
+  supersedes that point. No cheat sheet was written in the repo (spec section 13: the vault, its own step).
+
 ## Disagreement log
 
 - 2026-11-23, test engineer step: `OracleCaseTest` first ran and matched `expected/edited.delta.txt` exactly. No

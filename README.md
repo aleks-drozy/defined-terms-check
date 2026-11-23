@@ -2,12 +2,52 @@
 
 Reads a contract draft and lists defined terms that are missing, unused, defined twice or written inconsistently, plus broken references and unfilled blanks.
 
+![The edited sample NDA with each issue highlighted](docs/review.png)
+
 - Not legal advice.
 - Not an Irish precedent: the sample agreement is a US-style mutual NDA.
 - Reads Markdown and plain text only; Word files (tracked changes, fields, automatic numbering) are the first next step.
 
-There is no screenshot. This is the text review of the edited sample draft, as `.\demo.cmd sample edited` prints it.
-The demo also writes it as a marked-up page, `report/edited/review.html`, and `USER_GUIDE.md` says how to read it.
+What a legal applications team gets: the draft as written with each finding highlighted, and `USER_GUIDE.md`, which explains every issue code.
+The picture is a screenshot of `report/edited/review.html`, which `.\demo.cmd` writes; in a browser, each highlight shows its code, severity and detail on hover.
+It shows the top of the page: the cover page, with the standard terms and the list of issues further down.
+
+The checks are fixed rules, not an LLM.
+Law Society of Ireland guidance (December 2025, item 3): asking an LLM to "verify defined terms, or cross-check defined terms across documents" is not suitable.
+
+What this shows:
+
+- testing a legal tool on an edited draft and a clean control draft
+- a working prototype that runs offline from one command
+- a user guide for the people who read its output
+- an exit code a document workflow can stop on
+- Java and JUnit 5
+
+Role (a draft for Alex to confirm before publishing):
+Commissioned by Alex. Researched, chosen, designed, written and tested by AI agents.
+
+## How to run
+
+```
+.\demo.cmd
+.\demo.cmd review drafts\edited --html report\edited
+.\mvnw.cmd -B verify
+```
+
+Other systems: `./demo.sh` and `./mvnw -B verify`. Demo needs JDK 22 or newer.
+
+`review` exits 0 when it finds no ERROR, 1 when it finds at least one, and 2 when the folder cannot be read, so
+a document workflow can stop on it. `USER_GUIDE.md` lists every issue code with an example and what to do.
+
+Demo time, from `evidence/timings.txt`: a median of 5.032 seconds over three runs of `.\demo.cmd` in a clean
+clone, beside a median of 0.643 seconds for a one-line `java Hello.java` timed on the same machine just before.
+
+## The edited draft
+
+The edited draft is the clean control below with edits added by a separate agent: deliberate slips, look-alikes
+that must not fire and one edit that removes a finding, each a row in `drafts/CHANGES.md`. Its text review, as
+`.\demo.cmd sample edited` prints it, holds the same findings as `report/edited/review.html`, plus the terms
+index that the page leaves out:
 
 ```
 DRAFT drafts/edited (derived from Common Paper Mutual NDA v1.0, CC BY 4.0; changes in drafts/CHANGES.md)
@@ -49,42 +89,6 @@ ERROR  BLANK                 cover-page.md Jurisdiction  "Jurisdiction": the cov
 NOTE UNDEFINED is a heuristic: each such phrase is a possible defined term to check
 SUMMARY 7 errors, 11 warnings
 ```
-
-The checks are fixed rules, not an LLM.
-Law Society of Ireland guidance (December 2025, item 3): asking an LLM to "verify defined terms, or cross-check defined terms across documents" is not suitable.
-
-What this shows:
-
-- testing a legal tool on an edited draft and a clean control draft
-- a working prototype that runs offline from one command
-- a user guide for the people who read its output
-- an exit code a document workflow can stop on
-- Java and JUnit 5
-
-Commissioned by Alex. Researched, chosen, designed, written and tested by AI agents.
-
-## How to run
-
-```
-.\demo.cmd
-.\demo.cmd review drafts\edited --html report\edited
-.\mvnw.cmd -B verify
-```
-
-Other systems: `./demo.sh` and `./mvnw -B verify`. Demo needs JDK 22 or newer.
-
-`review` exits 0 when it finds no ERROR, 1 when it finds at least one, and 2 when the folder cannot be read, so
-a document workflow can stop on it. `USER_GUIDE.md` lists every issue code with an example and what to do.
-
-Demo time, from `evidence/timings.txt`: a median of 5.032 seconds over three runs of `.\demo.cmd` in a clean
-clone, beside a median of 0.643 seconds for a one-line `java Hello.java` timed on the same machine just before.
-
-## The edited draft
-
-The block at the top is the edited draft's text review. The edited draft is the clean control below with edits
-added by a separate agent: deliberate slips, look-alikes that must not fire and one edit that removes a
-finding, each a row in `drafts/CHANGES.md`. After `.\demo.cmd`, open
-`report/edited/review.html` to see each finding highlighted in the draft as written.
 
 ## The clean control, as it came out
 
@@ -148,7 +152,7 @@ edited draft.
 From `.\demo.cmd counts`:
 
 ```
-Java lines (non-blank, non-comment, src/main plus src/test): 3349 in 75 files (cap 3450)
+Java lines (non-blank, non-comment, src/main plus src/test): 3353 in 75 files (cap 3450)
 Longest line: 120 characters at src/main/java/terms/check/DefinedTwiceCheck.java:30 (limit 120)
 Largest class: 163 lines in src/test/java/terms/MetamorphicTest.java (limit 200)
 ```
