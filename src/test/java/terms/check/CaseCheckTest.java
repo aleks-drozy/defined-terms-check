@@ -45,16 +45,6 @@ class CaseCheckTest {
         assertEquals(finding.subject(), raw.substring(finding.offset(), finding.offset() + finding.length()));
     }
 
-    @Test
-    void theDraftsGiveTheCaseFindingsTheOracleNotesList() {
-        List<String> clean = List.of("CASE|standard-terms.md|cl 1|receiving party",
-                "CASE|standard-terms.md|cl 1|cover page", "CASE|standard-terms.md|cl 8|CONFIDENTIAL INFORMATION");
-        assertEquals(clean, keys(review("drafts/clean-control").findingsOf(IssueCode.CASE)));
-        List<String> edited = List.of("CASE|cover-page.md|MNDA Modifications|effective date", clean.get(0),
-                clean.get(1), "CASE|standard-terms.md|cl 7|confidential information", clean.get(2));
-        assertEquals(edited, keys(review("drafts/edited").findingsOf(IssueCode.CASE)));
-    }
-
     private static Review review(String folder) {
         return Checker.review(DraftReader.read(Path.of(folder)));
     }

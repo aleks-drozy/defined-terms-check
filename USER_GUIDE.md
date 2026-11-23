@@ -314,6 +314,7 @@ use a phrase, and any later addition is recorded in `DECISIONS.md` with its reas
 ## How to read the HTML review
 
 `review.html` shows each file of the draft as written, with every finding highlighted. Hover over a highlight
-to see its code, severity and detail. Below the drafts are the terms index (each defined term, where it is
-defined, how many exact uses it has and its issues) and the list of issues, each linked to its highlight. The
-page is a single file with no script and no external resource, so it opens offline.
+to see its code, severity and detail. Below the drafts is the list of issues, each linked to its highlight.
+The terms index (each defined term, where it is defined, how many exact uses it has and its issues) is in the
+text review that `review` prints, not in the HTML page. The page is a single file with no script and no
+external resource, so it opens offline.

@@ -5,11 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import terms.read.Agreement;
-import terms.read.DraftReader;
 import terms.read.Normaliser;
 import terms.read.SourceFile;
 
@@ -56,17 +54,6 @@ class ClauseIndexTest {
         assertEquals("top", Where.of(a, index, List.of(), 0));
         assertEquals("cl 1", Where.of(a, index, List.of(), a.text().indexOf("One")));
         assertEquals("cl 7", Where.of(b, index, List.of(), 0));
-    }
-
-    @Test
-    void theDraftsHaveElevenClausesAndTheSubClausesTheOracleListed() {
-        for (String draft : List.of("drafts/clean-control", "drafts/edited")) {
-            ClauseIndex index = ClauseIndex.build(DraftReader.read(Path.of(draft)));
-            List<String> lettered = index.clauses().stream().filter(clause -> !clause.subLetters().isEmpty())
-                    .map(clause -> clause.number() + clause.subLetters()).toList();
-            assertEquals(11, index.clauses().size(), draft);
-            assertEquals(List.of("2[a, b, c]", "3[a, b, c, d]", "6[a, b, c]"), lettered, draft);
-        }
     }
 
     private static ClauseIndex index(SourceFile... files) {

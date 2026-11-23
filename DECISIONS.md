@@ -397,6 +397,72 @@ Sections are added as the build goes on. Every figure here comes from a command 
   2299 after M5, so the module added 218 lines (118 main, 100 test) against its budget of 200. It was simplified
   once before this figure (from 224 added). `UndefinedPhraseTest` has ten cases where the plan asks for at least eight.
 
+## Size checkpoint (plan step 5, 2026-11-23)
+
+- Run by the build manager after M6, with the reader, the structure, the definitions and every check green
+  (the seven active checks and the empty `USED_BEFORE_DEFINED` slot). At commit `38d5888`, `.\mvnw.cmd -B verify`
+  gave BUILD SUCCESS with 104 tests, 0 failures, 0 errors and 1 skipped, and
+  `java src/main/java/terms/Main.java counts` printed:
+
+  ```
+  Java lines (non-blank, non-comment, src/main plus src/test): 2517 in 61 files (cap 3450)
+  ```
+
+  That is 73 percent of the cap: over the checkpoint of 2,250 in spec section 16 and over 65 percent of the cap
+  (2,242 lines). So the spec's cut order was applied now, in its order:
+  1. The screenshot. No `docs/review.png` is made, and the DevOps step does not run the screenshot command of spec
+     section 10. The README first screen shows the `sample edited` text block and says there is no screenshot,
+     the text fallback of criterion 24.
+  2. Metamorphic relations M4 and M6. `MetamorphicTest`, written in the test engineer's step, has M1, M2, M3 and
+     M5, the four the stop line names, each with at least 25 seeded draws (criterion 6).
+  3. The terms index in the HTML review. The highlights and the issue list stay, and the text review keeps its
+     terms index (spec section 10, part 2). The guide's "How to read the HTML review" was changed in this commit
+     to say so. That section has no bearing on any finding, so the oracle step's reading of the guide is not
+     affected.
+  4. Unit tests beyond the minimums of spec section 11, in part. Cut now: the test in each of twelve classes that
+     repeated its check on the two sample drafts (`UnusedCheckTest`, `DefinedTwiceCheckTest`, `CaseCheckTest`,
+     `BrokenXrefCheckTest`, `MissingCoverFieldCheckTest`, `BlankCheckTest`, `UndefinedPhraseTest`,
+     `DefinitionPatternTest`, `UseFinderTest`, `CoverPageTest`, `ClauseIndexTest`, `DraftReaderTest`), with the
+     two helpers and the imports only they used. None of them is a section 11 minimum. `CleanControlGoldenTest`
+     (M7, the clean control's report as printed) and `OracleCaseTest` (test engineer, edited minus clean control
+     against `expected/edited.delta.txt`) together pin every finding key on both drafts, so these tests would
+     repeat them. They can still be read at commit `38d5888`. Kept for now: the small-draft cases beyond the
+     minimums, because each is the only test of a rule the guide states. They are the next cuts, listed below.
+     The build was green before and after, so no test was cut to get a green build.
+- After the cut, `.\mvnw.cmd -B verify` gave BUILD SUCCESS with 92 tests, 0 failures, 0 errors and 1 skipped, and
+  `counts` printed `2380 in 61 files (cap 3450)`, 69 percent of the cap. The figure stays over 2,250. The work left
+  (M7, M8 and the test engineer's step) has budgets of 700 lines in all, so the target of 2,650 is out of reach and
+  the hard cap is the limit that matters.
+- Until `OracleCaseTest` exists, these are the findings the checker gives at this commit, printed by a scratch
+  program (not committed) that runs `Checker.review` on each draft. The M7 builder checks the golden file against
+  the clean-control list before committing it.
+  - `drafts/clean-control`: 8 findings, all WARN: `UNUSED|cover-page.md|Governing Law & Jurisdiction|Governing Law
+    & Jurisdiction`, `UNUSED|cover-page.md|MNDA Modifications|MNDA Modifications`,
+    `UNDEFINED|cover-page.md|MNDA Modifications|CC BY`, `DEFINED_TWICE|standard-terms.md|cl 1|MNDA`,
+    `CASE|standard-terms.md|cl 1|receiving party`, `CASE|standard-terms.md|cl 1|cover page`,
+    `DEFINED_TWICE|standard-terms.md|cl 1|Cover Page`, `CASE|standard-terms.md|cl 8|CONFIDENTIAL INFORMATION`.
+  - `drafts/edited`: 18 findings: `BLANK` 3, `BROKEN_XREF` 2, `CASE` 5, `DEFINED_TWICE` 3, `MISSING_COVER_FIELD` 1,
+    `UNDEFINED` 2, `UNUSED` 2. No key repeats on either draft. The keys of the edited draft not in the clean
+    control, marked `+`, and the clean control's not in the edited draft, marked `-`, sorted, equal the sorted
+    lines of `expected/edited.delta.txt` (`diff` printed nothing; 12 lines).
+- Ceilings from here, the `counts` figure each step must end at or under, also written into `docs/BUILD_PLAN.md`:
+  M7 2,640 (budget 260); M8 2,850 (budget 210, 240 before the terms index cut); the test engineer's step 3,080
+  (budget 230: `OracleCaseTest`, `MetamorphicTest` with four relations, `LongInputTest`, no look-alike beyond the
+  minimums). That leaves 370 lines under the cap for the review fixes.
+- Next cuts, in this order. A step that is over its ceiling after one simplification applies them until it is at or
+  under, and records each here. If it is still over after all of them, it stops and the manager decides.
+  1. `NormaliserTest.plainTextIsUnchanged` (normaliser minimum 8; 9 cases now).
+  2. `DefinitionPatternTest.otherBracketFormsAreNotRecognised` and `theSignatureTableHoldsNoDefinition`
+     (criterion 9 minimum 12; 14 cases now; two matches and two non-matches per pattern remain).
+  3. `BlankCheckTest.theDetailSaysWhatIsBlank`.
+  4. `SentencesTest.aWordAfterAFullStopQuestionOrExclamationMarkOrColonAndASpaceStartsASentence` and
+     `aHeadingLineStartsWithOneToSixHashesAndASpace` (the `CASE` and `UNDEFINED` look-alikes also meet both
+     rules; the structure layer keeps 10 cases against a minimum of 8).
+  5. `UseFinderTest.ofTwoTermsThatDifferOnlyInCapitalsTheOneWrittenTheSameWayIsTaken`.
+- Never cut (spec section 16): the seven active checks, the oracle case, the clean control as printed, the HTML
+  escaping and offset tests, the "not legal advice" and Word-gap lines, `NOTICE.md` and `CHANGES.md`, the README
+  drift tests, the ASCII tests.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.

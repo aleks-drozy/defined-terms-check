@@ -2,11 +2,9 @@ package terms.define;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import terms.read.Agreement;
-import terms.read.DraftReader;
 import terms.read.Normaliser;
 import terms.read.SourceFile;
 import terms.structure.ClauseIndex;
@@ -119,22 +117,6 @@ class DefinitionPatternTest {
         List<Definition> found = cover(COVER + "| (\"Company\") | \"Signer\" means |\n");
         assertEquals(List.of("Effective Date", "Law", "Governing Law"), found.stream().map(Definition::term).toList());
         assertEquals("Company", only(body("| (\"Company\") |\n")).term());
-    }
-
-    @Test
-        void theEditedDraftHasTheDefinitionsTheOracleNotesList() {
-        Agreement edited = DraftReader.read(Path.of("drafts/edited"));
-        List<Definition> found = DefinitionFinder.find(edited, ClauseIndex.build(edited),
-                CoverPage.fields(edited.files().get(0)));
-        List<String> expected = List.of("MNDA|top", "Cover Page|top", "Standard Terms|top", "Purpose|Purpose",
-                "Effective Date|Effective Date", "MNDA Term|MNDA Term",
-                "Term of Confidentiality|Term of Confidentiality",
-                "Governing Law & Jurisdiction|Governing Law & Jurisdiction", "Governing Law|Governing Law",
-                "Jurisdiction|Jurisdiction", "MNDA Modifications|MNDA Modifications", "MNDA|cl 1",
-                "Disclosing Party|cl 1", "Receiving Party|cl 1", "Confidential Information|cl 1", "Cover Page|cl 1",
-                "Receiving Party|cl 2", "Representatives|cl 2");
-        assertEquals(expected, found.stream().map(definition -> definition.term() + "|" + definition.where()).toList());
-        assertEquals(11, found.stream().filter(definition -> definition.file().equals("cover-page.md")).count());
     }
 
     private static List<Definition> body(String raw) {

@@ -2,15 +2,13 @@ package terms.check;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import terms.check.Phrases.Phrase;
 import terms.read.Agreement;
-import terms.read.DraftReader;
 import terms.read.Normaliser;
 
-/** The UNDEFINED phrase rule of USER_GUIDE.md, step by step, on small texts and on the two drafts. */
+/** The UNDEFINED phrase rule of USER_GUIDE.md, step by step, on small texts. */
 class UndefinedPhraseTest {
 
     @Test
@@ -92,14 +90,6 @@ class UndefinedPhraseTest {
         assertEquals(List.of(), keys("files go in the DATA ROOM and then the Data Room.\n"));
     }
 
-    @Test
-    void theDraftsGiveTheUndefinedFindingsTheOracleExpects() {
-        String ccBy = "UNDEFINED|cover-page.md|MNDA Modifications|CC BY";
-        assertEquals(List.of(ccBy), keys(DraftReader.read(Path.of("drafts/clean-control"))));
-        assertEquals(List.of(ccBy, "UNDEFINED|standard-terms.md|cl 6|Business Days"),
-                keys(DraftReader.read(Path.of("drafts/edited"))));
-    }
-
     private static List<String> texts(String text) {
         return Phrases.cut(text).stream().map(Phrase::text).toList();
     }
@@ -112,9 +102,5 @@ class UndefinedPhraseTest {
 
     private static List<String> keys(String terms) {
         return findings(terms).stream().map(Finding::key).toList();
-    }
-
-    private static List<String> keys(Agreement agreement) {
-        return Checker.review(agreement).findingsOf(IssueCode.UNDEFINED).stream().map(Finding::key).toList();
     }
 }

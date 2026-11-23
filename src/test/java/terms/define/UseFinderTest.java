@@ -2,11 +2,9 @@ package terms.define;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import terms.read.Agreement;
-import terms.read.DraftReader;
 import terms.read.Normaliser;
 import terms.read.SourceFile;
 import terms.structure.ClauseIndex;
@@ -69,22 +67,6 @@ class UseFinderTest {
                 new Use("Purpose", "terms.md", second, 7, 2, false, true),
                 new Use("Notice Address", "terms.md", notice, 14, 2, true, true),
                 new Use("Purpose", "terms.md", text.lastIndexOf("purpose"), 7, 3, false, false)), uses);
-    }
-
-    @Test
-    void theEditedDraftHasTheUsesTheOracleNotesRelyOn() {
-        Agreement edited = DraftReader.read(Path.of("drafts/edited"));
-        List<Use> uses = uses(edited);
-        assertEquals(List.of("representatives", "representatives"), written(edited, named(uses, "Representatives")));
-        assertEquals(List.of("standard-terms.md"), named(uses, "MNDA Modifications").stream().map(Use::file).toList());
-        assertEquals(List.of(true), named(uses, "MNDA Modifications").stream().map(Use::viaLink).toList());
-        assertEquals(List.of(true), named(uses, "Notice Address").stream().map(Use::viaLink).toList());
-        List<Use> dates = named(uses, "Effective Date").stream().filter(use -> use.file().startsWith("cover")).toList();
-        assertEquals(List.of("Effective Date", "Effective Date", "effective date"), written(edited, dates));
-    }
-
-    private static List<Use> named(List<Use> uses, String term) {
-        return uses.stream().filter(use -> use.term().equals(term)).toList();
     }
 
     private static Agreement agreement(String name, String raw) {

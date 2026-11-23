@@ -28,17 +28,6 @@ class DefinedTwiceCheckTest {
         assertEquals("defined again in this file; the first definition here is at cl 1", FOUND.get(2).detail());
     }
 
-    @Test
-    void theDraftsGiveTheRepeatsTheOracleNotesList() {
-        List<String> clean = List.of("DEFINED_TWICE|standard-terms.md|cl 1|MNDA",
-                "DEFINED_TWICE|standard-terms.md|cl 1|Cover Page");
-        assertEquals(clean, keys(findings("drafts/clean-control")));
-        List<Finding> edited = findings("drafts/edited");
-        assertEquals("DEFINED_TWICE|standard-terms.md|cl 2|Receiving Party", edited.get(2).key());
-        assertEquals(List.of(Severity.WARN, Severity.WARN, Severity.ERROR),
-                edited.stream().map(Finding::severity).toList());
-    }
-
     private static List<Finding> findings(String folder) {
         return Checker.review(DraftReader.read(Path.of(folder))).findingsOf(IssueCode.DEFINED_TWICE);
     }

@@ -58,18 +58,6 @@ class DraftReaderTest {
         assertReadError(dir, "/cover-page.md is a second cover page file; one cover page per agreement is supported");
     }
 
-    @Test
-    void theSampleDraftsReadWithEveryCoverPageLink() {
-        Agreement clean = DraftReader.read(Path.of("drafts/clean-control"));
-        Agreement edited = DraftReader.read(Path.of("drafts/edited"));
-        assertEquals(List.of("cover-page.md", "standard-terms.md"), names(clean));
-        assertEquals(names(clean), names(edited));
-        assertEquals(10, clean.files().get(1).links().size());
-        List<String> fields = edited.files().get(1).links().stream().map(CoverLink::field).toList();
-        assertEquals(12, fields.size());
-        assertTrue(fields.containsAll(List.of("MNDA Modifications", "Notice Address")), fields.toString());
-    }
-
     private static List<String> names(Agreement agreement) {
         return agreement.files().stream().map(SourceFile::name).toList();
     }

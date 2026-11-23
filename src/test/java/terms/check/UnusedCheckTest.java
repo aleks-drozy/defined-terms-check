@@ -38,15 +38,6 @@ class UnusedCheckTest {
         assertEquals(20, finding.length());
     }
 
-    @Test
-    void theDraftsGiveTheUnusedFindingsTheOracleNotesList() {
-        String governing = "UNUSED|cover-page.md|Governing Law & Jurisdiction|Governing Law & Jurisdiction";
-        assertEquals(List.of(governing, "UNUSED|cover-page.md|MNDA Modifications|MNDA Modifications"),
-                keys(review("drafts/clean-control")));
-        List<String> edited = List.of(governing, "UNUSED|standard-terms.md|cl 2|Representatives");
-        assertEquals(edited, keys(review("drafts/edited")));
-    }
-
     private static Review review(String folder) {
         return Checker.review(DraftReader.read(Path.of(folder)));
     }

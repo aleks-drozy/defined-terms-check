@@ -32,13 +32,6 @@ class MissingCoverFieldCheckTest {
         assertEquals(0, empty.length());
     }
 
-    @Test
-    void theDraftsGiveTheMissingFieldTheOracleExpects() {
-        assertEquals(List.of(), keys(review("drafts/clean-control").findingsOf(IssueCode.MISSING_COVER_FIELD)));
-        assertEquals(List.of("MISSING_COVER_FIELD|standard-terms.md|cl 11|Notice Address"),
-                keys(review("drafts/edited").findingsOf(IssueCode.MISSING_COVER_FIELD)));
-    }
-
     private static Review review(String folder) {
         return Checker.review(DraftReader.read(Path.of(folder)));
     }

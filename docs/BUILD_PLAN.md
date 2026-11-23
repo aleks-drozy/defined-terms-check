@@ -44,10 +44,18 @@ commit `f9c40fa`.
 | M5 | Reference and blank checks, hand-written slot | `terms.check` | 230 | M4 | 1, 3 |
 | M6 | UNDEFINED phrase rule | `terms.check` | 200 | M5 | 3, 4; size checkpoint after it |
 | M7 | Text review and command line | `terms.report`, `terms.Main` | 260 | M6, oracle files | 2, 3, 5, 11, 12 |
-| M8 | HTML review, README and drift tests | `terms.report`, docs | 240 | M7 | 2, 7, 11, 21, 24 |
+| M8 | HTML review, README and drift tests | `terms.report`, docs | 210 | M7 | 2, 7, 11, 21, 24 |
 
 Readers and structure (M1, M2) may be built while the oracle step runs. From M4 on, tests may use
 `drafts/edited` once the oracle's files are committed; M7 and M8 need them.
+
+Size checkpoint after M6 (`DECISIONS.md`, "Size checkpoint"): `counts` printed 2517, over the spec's 2,250, so
+the spec's cut order was applied: no screenshot, metamorphic relations M4 and M6 cut, no terms index in the
+HTML review, and no unit test beyond the minimums of spec section 11 in any later step. M8's budget was 240
+before the cut. After the cut `counts` printed 2380. From here each step has a ceiling, the `counts` figure it
+must end at or under: M7 2,640; M8 2,850; the test engineer's step 3,080. A step that is over its ceiling after
+one simplification applies the next cuts listed in `DECISIONS.md` ("Size checkpoint"), in that order, until it
+is at or under, and records them. Over the 3,450 cap at any point means stop and cut.
 
 ### M1. Reader, normaliser and hygiene scans
 
@@ -162,35 +170,44 @@ Readers and structure (M1, M2) may be built while the oracle step runs. From M4 
   `ExitCodeTest` (criterion 3: edited exits 1; the clean control's exit code matches its summary; an empty
   folder and a non-UTF-8 file exit 2), `AsciiOutputTest` (output of `demo`, `sample edited`, `sample clean`,
   `codes` and `counts`), `FixturePathCaseTest` (every data path the code opens has the spelling
-  `toRealPath()` returns).
+  `toRealPath()` returns). No other new test class, and no case beyond what
+  these and the `MainTest` update need (cut order, last item).
+- Change nothing under `terms.read`, `terms.structure`, `terms.define` or `terms.check`: the tests that repeated
+  each check on the sample drafts were cut at the size checkpoint, so until `OracleCaseTest` exists the golden
+  file is the guard. Before committing it, check that its findings are the eight clean-control keys listed in
+  `DECISIONS.md` ("Size checkpoint").
 - Done when: `java src\main\java\terms\Main.java review drafts\edited` prints a finding for each of the seven
-  active codes and exits 1, and `.\mvnw.cmd -B verify` is green.
+  active codes and exits 1, `.\mvnw.cmd -B verify` is green, and `counts` is at or under 2,640.
 
 ### M8. HTML review, README and drift tests
 
 - `HtmlReport.write(Review, Path file)`: `<meta charset="utf-8">`; each file of the draft as written,
   HTML-escaped (`&`, `<`, `>`, `"`, `'`); each finding a `<mark>` with an anchor id and a title (code,
   severity, detail) around exactly `raw.substring(offset, offset + length)`, nested when one lies inside
-  another and split into adjacent pieces when two overlap partly, so the page stays well-formed; the terms
-  index table; the issue list linked to the anchors. No script, no style or resource fetched from anywhere.
+  another and split into adjacent pieces when two overlap partly, so the page stays well-formed; the issue
+  list linked to the anchors. No terms index table (cut at the size checkpoint). No script, no style or
+  resource fetched from anywhere.
 - `review <folder> --html <folder>` writes `review.html` there. The demo writes
   `report/edited/review.html` and `report/clean-control/review.html` and ends with both paths and
   `how to read it: USER_GUIDE.md`.
 - README per spec section 12 (first line word for word, the three lines, the Law Society sentence exactly as
   drafted in the spec, the role line as a draft, the blocks, the limits). Blocks come from `sample edited`,
-  `sample clean` and `counts`. The screenshot is taken in the DevOps step; until then the first screen shows
-  the `sample edited` block and says there is no screenshot yet (criterion 24). Timing figures are added from
-  `evidence/timings.txt` after the DevOps step, never typed in.
-- Check the guide's "How to read the HTML review" against what was built.
+  `sample clean` and `counts`. The screenshot was cut at the size checkpoint, so the first screen shows the
+  `sample edited` block and says there is no screenshot (criterion 24, its text fallback). Timing figures are
+  added from `evidence/timings.txt` after the DevOps step, never typed in.
+- Check the guide's "How to read the HTML review" against what was built (since the size checkpoint it says the
+  terms index is in the text review only).
 - Tests: `HtmlSafetyTest` (criterion 7: `<script>alert(1)</script>`, `&` and `"` come out escaped; no `<script`
   tag; no `src=` or `href=` to an `http` address; the drafts' own URLs appear only as escaped text),
-  `HighlightOffsetTest` (every finding on both drafts), `ReadmeBlocksTest`, `ReadmeFirstScreenTest`.
-- Done when: `.\mvnw.cmd -B verify` is green and `.\demo.cmd` exits 0 with the header and both HTML paths.
+  `HighlightOffsetTest` (every finding on both drafts), `ReadmeBlocksTest`, `ReadmeFirstScreenTest`. No other test.
+- Done when: `.\mvnw.cmd -B verify` is green, `.\demo.cmd` exits 0 with the header and both HTML paths, and
+  `counts` is at or under 2,850.
 
 ## Not in these modules
 
 These are separate steps run by the orchestrator: the oracle step (`drafts/edited/*`, its `CHANGES.md` rows,
 `expected/edited.delta.txt`, `oracle/NOTES.md`); the test engineer (`OracleCaseTest` and the disagreement
-log, `MetamorphicTest` with relations M1 to M6, `LongInputTest`, further look-alikes); the code, security,
-honesty and adversarial reviews and the fixer; the DevOps clean-clone rehearsal (criteria 14 to 16, the demo
-timing protocol, the screenshot); the cheat sheet; acceptance.
+log, `MetamorphicTest` with relations M1, M2, M3 and M5, `LongInputTest`, no look-alike beyond the section 11
+minimums, ending at or under 3,080 counted lines); the code, security, honesty and adversarial reviews and the
+fixer; the DevOps clean-clone rehearsal (criteria 14 to 16 and the demo timing protocol; the screenshot is cut);
+the cheat sheet; acceptance.

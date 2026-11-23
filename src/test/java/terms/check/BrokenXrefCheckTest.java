@@ -43,18 +43,6 @@ class BrokenXrefCheckTest {
         assertEquals("clause 1 has no sub-clause (c)", found.get(1).detail());
     }
 
-    @Test
-    void theDraftsGiveTheBrokenReferencesTheOracleExpects() {
-        assertEquals(List.of(), keys(review("drafts/clean-control").findingsOf(IssueCode.BROKEN_XREF)));
-        Review edited = review("drafts/edited");
-        List<Finding> found = edited.findingsOf(IssueCode.BROKEN_XREF);
-        assertEquals(List.of("BROKEN_XREF|standard-terms.md|cl 6|Section 6(d)",
-                "BROKEN_XREF|standard-terms.md|cl 10|Section 12"), keys(found));
-        String raw = edited.agreement().files().get(1).raw();
-        Finding first = found.get(0);
-        assertEquals("Section 6(d)", raw.substring(first.offset(), first.offset() + first.length()));
-    }
-
     private static List<String> subjects(String line) {
         Agreement agreement = new Agreement("test", List.of(Normaliser.normalise("terms.md", CLAUSES + line)));
         return Checker.review(agreement).findingsOf(IssueCode.BROKEN_XREF).stream().map(Finding::subject).toList();

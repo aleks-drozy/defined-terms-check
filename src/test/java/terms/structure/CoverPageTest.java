@@ -4,10 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import terms.read.DraftReader;
 import terms.read.Normaliser;
 import terms.read.SourceFile;
 
@@ -69,23 +67,6 @@ class CoverPageTest {
         assertEquals("Governing Law", where(TEXT.indexOf("Example State")));
         assertEquals("Jurisdiction", where(TEXT.indexOf("Jurisdiction")));
         assertEquals("Changes", where(TEXT.indexOf("After the table")));
-    }
-
-    @Test
-    void theDraftCoverPagesHaveTheFieldsGroupsAndWheresTheOracleUsed() {
-        SourceFile edited = DraftReader.read(Path.of("drafts/edited")).files().get(0);
-        List<CoverField> fields = CoverPage.fields(edited);
-        List<String> names = fields.stream().map(CoverField::name).toList();
-        assertEquals(List.of("Purpose", "Effective Date", "MNDA Term", "Term of Confidentiality",
-                "Governing Law & Jurisdiction", "Governing Law", "Jurisdiction", "MNDA Modifications"), names);
-        assertEquals("[date of last signature]", fields.get(1).value());
-        assertEquals(2, fields.get(2).groups().get(0).ticked());
-        assertEquals(1, fields.get(3).groups().get(0).ticked());
-        assertEquals("", fields.get(6).value());
-        String text = edited.text();
-        assertEquals("MNDA Modifications", Where.of(edited, null, fields, text.indexOf("effective date")));
-        assertEquals("MNDA Modifications", Where.of(edited, null, fields, text.indexOf("CC BY")));
-        assertTrue(CoverPage.inSignatureTable(edited, text.indexOf("Notice Address")));
     }
 
     private static CoverField field(String name) {

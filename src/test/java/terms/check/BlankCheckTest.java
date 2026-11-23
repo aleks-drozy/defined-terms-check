@@ -40,14 +40,6 @@ class BlankCheckTest {
         assertEquals("- [x] Email.\n- [X] Post.", rawText(raw, FOUND.get(4)));
     }
 
-    @Test
-    void theDraftsGiveTheBlanksTheOracleExpects() {
-        assertEquals(List.of(), keys(review("drafts/clean-control").findingsOf(IssueCode.BLANK)));
-        assertEquals(List.of("BLANK|cover-page.md|Effective Date|[date of last signature]",
-                "BLANK|cover-page.md|MNDA Term|MNDA Term", "BLANK|cover-page.md|Jurisdiction|Jurisdiction"),
-                keys(review("drafts/edited").findingsOf(IssueCode.BLANK)));
-    }
-
     private static String rawText(String raw, Finding finding) {
         return raw.substring(finding.offset(), finding.offset() + finding.length());
     }
