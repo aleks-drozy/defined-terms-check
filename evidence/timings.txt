@@ -1,0 +1,112 @@
+defined-terms-check: clean-clone rehearsal and demo timing (plan section (d) step 9, R2-D28)
+
+Written by an editor as UTF-8 from the output of the commands below, run by the DevOps agent on 2026-11-23
+between 10:44 and 10:47 (UTC+00:00, from Get-Date -Format o). Every figure is copied from that output.
+
+Machine: Windows 11 Home 10.0.26200, 7,711,036 KB visible memory, java version "26.0.1" 2026-04-21.
+Commit tested: 2630401703786082290fbd8658fb38cff3f05bc8 (HEAD of the repo when the clone was made).
+Clone: Git Bash, cd /c/scratch && git clone /c/Users/Alex/Projects/defined-terms-check defined-terms-check-clone
+Every build and demo run below ran in C:\scratch\defined-terms-check-clone unless it names another folder.
+The clone and the scratch folders were deleted after the rehearsal.
+
+1. Git hygiene (Git Bash, in the clone)
+
+$ git ls-files -s mvnw demo.sh
+100755 adb8b5ea9826dd1482d388d5aaefc1b2127af50b 0	demo.sh
+100755 bd8896bf2217b46faa0291585e01ac1a3441a958 0	mvnw
+$ git ls-files --eol drafts expected mvnw demo.sh
+i/lf    w/lf    attr/text eol=lf      	demo.sh
+i/lf    w/lf    attr/text eol=lf      	drafts/CHANGES.md
+i/lf    w/lf    attr/text eol=lf      	drafts/clean-control/cover-page.md
+i/lf    w/lf    attr/text eol=lf      	drafts/clean-control/standard-terms.md
+i/lf    w/lf    attr/text eol=lf      	drafts/edited/cover-page.md
+i/lf    w/lf    attr/text eol=lf      	drafts/edited/standard-terms.md
+i/lf    w/lf    attr/text eol=lf      	expected/clean-control.report.txt
+i/lf    w/lf    attr/text eol=lf      	expected/edited.delta.txt
+i/lf    w/lf    attr/text eol=lf      	mvnw
+$ git ls-files --eol demo.cmd mvnw.cmd
+i/lf    w/crlf  attr/text eol=crlf    	demo.cmd
+i/lf    w/crlf  attr/text eol=crlf    	mvnw.cmd
+$ git ls-files --eol | awk '{print $1, $2}' | sort | uniq -c    (all 114 tracked files)
+     84 i/lf w/crlf
+     30 i/lf w/lf
+No tracked file has a CRLF in the index. The 84 files with w/crlf are text=auto files checked out with the
+Windows line ending (Java sources, pom.xml, ci.yml and the like) plus the two .cmd files.
+
+2. Git Bash: bash ./mvnw -B verify (warm cache in ~/.m2)
+
+exit 0, 13 seconds by date +%s before and after
+[INFO] Tests run: 112, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS
+[INFO] Total time:  8.644 s
+The one skipped test is terms.check.UsedBeforeDefinedTest (the hand-written slot).
+
+Git Bash: bash ./demo.sh
+exit 0, 5 seconds by date +%s, 72 lines, first line:
+DEFINED TERMS CHECK | offline | Not legal advice | Not an Irish precedent | recognised definition patterns: see USER_GUIDE.md
+git status --short afterwards printed nothing (target/ and report/ are ignored).
+
+3. Cold-cache build (PowerShell, in the clone, target/ and report/ removed first)
+
+Folder: C:\scratch\defined-terms-check-cold-repo, created empty just before the run
+(Get-ChildItem -Force counted 0 items).
+Command: .\mvnw.cmd -B "-Dmaven.repo.local=C:\scratch\defined-terms-check-cold-repo" verify
+exit 0, 26.5 seconds by Measure-Command
+[INFO] Tests run: 112, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS
+[INFO] Total time:  23.679 s
+193 "Downloaded from" lines, all from https://repo.maven.apache.org/maven2/ (Maven Central); 523 files in
+the folder afterwards. The Maven 3.9.16 distribution itself comes from the wrapper's own folder under
+~/.m2/wrapper, which maven.repo.local does not move, so it was not downloaded again.
+Folder name: plan step 9 and the task for this step name it C:\scratch\<slug>-cold-repo, so
+defined-terms-check-cold-repo; spec criterion 16 names it terms-cold-repo. Both describe one empty local
+repository for a cold run; the plan's name was used.
+
+4. Five green runs in a row (PowerShell, in the clone, warm cache: .\mvnw.cmd -B verify)
+
+run  start (UTC)                    exit  seconds (Measure-Command)  Maven total time  tests run, failures, errors, skipped
+1    2026-11-23T10:45:31.89+00:00   0     11.2                       8.276 s           112, 0, 0, 1
+2    2026-11-23T10:45:43.11+00:00   0     9.2                        6.219 s           112, 0, 0, 1
+3    2026-11-23T10:45:52.29+00:00   0     9.4                        6.311 s           112, 0, 0, 1
+4    2026-11-23T10:46:01.65+00:00   0     9.7                        6.544 s           112, 0, 0, 1
+5    2026-11-23T10:46:11.36+00:00   0     9.7                        6.614 s           112, 0, 0, 1
+Each run printed BUILD SUCCESS. The skipped test in each is terms.check.UsedBeforeDefinedTest.
+
+5. Demo timing protocol (R2-D28), PowerShell
+
+No Maven build was running in this session, and Get-Process java, javaw found 0 processes before the runs.
+Nothing of Alex's was closed.
+Free physical memory before the runs: 1,723,120 KB (Win32_OperatingSystem.FreePhysicalMemory), started 10:46:34.
+Free physical memory after the runs:  1,487,828 KB, at 10:46:52.
+
+Baseline: C:\scratch\defined-terms-check-hello\Hello.java, one line, printing Hello; never in the repo.
+Measure-Command { java Hello.java }, run in that folder:
+  run 1: 0.643 s (exit 0)
+  run 2: 0.670 s (exit 0)
+  run 3: 0.637 s (exit 0)
+  median: 0.643 s
+
+Demo: Measure-Command { .\demo.cmd }, run in the clone:
+  run 1: 4.925 s (exit 0)
+  run 2: 5.415 s (exit 0)
+  run 3: 5.032 s (exit 0)
+  median: 5.032 s
+
+Rule: PASS when the demo median is at most 30 seconds, or, over 30 seconds, at most 10 times the baseline
+median; FAIL at 120 seconds or more whatever the baseline.
+Result: PASS. The demo median, 5.032 s, is under 30 seconds (it is 7.8 times the baseline median).
+
+A separate run of .\demo.cmd afterwards (not timed) exited 0 and printed 72 lines, the first two:
+DEFINED TERMS CHECK | offline | Not legal advice | Not an Irish precedent | recognised definition patterns: see USER_GUIDE.md
+Reads Markdown and plain text only; Word files are the first next step.
+
+6. Workflow file (.github/workflows/ci.yml): checked, not run
+
+Its blob, 42102671d1f098939ebae2c8856777d60ed8560f, is the same as the file at tag skeleton-green of the repo
+the skeleton came from (git rev-parse on both), so it is byte for byte the skeleton's file, as the spec asks.
+Checked against the shared CI description: one job with a matrix of ubuntu-latest and windows-latest
+(fail-fast off), Temurin 25 through actions/setup-java@v5, actions/checkout@v6, then ./mvnw -B verify and
+./demo.sh, each with shell: bash, then actions/upload-artifact@v6 with if: always() uploading
+target/surefire-reports and report/. Permissions are contents: read. Actions are pinned to major version tags.
+The workflow has not been run. This rehearsal ran on one Windows 11 machine in Git Bash and PowerShell only.
+It does not cover the Ubuntu leg of the workflow, and it does not cover the GitHub-hosted Windows runner.

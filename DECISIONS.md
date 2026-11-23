@@ -828,6 +828,33 @@ Adversarial review:
   file with one line of 224,010 characters of the reviewer's repeated phrase; the whole test took 0.323 s
   in the fixer's verify run.
 
+## DevOps clean-clone pass (plan step 9, 2026-11-23)
+
+- Run by a DevOps agent on commit `2630401703786082290fbd8658fb38cff3f05bc8`, in a fresh `git clone` at
+  `C:\scratch\defined-terms-check-clone`, with the cold local repository `C:\scratch\defined-terms-check-cold-repo`
+  and the baseline folder `C:\scratch\defined-terms-check-hello` (its `Hello.java` never in the repo). All three
+  folders were deleted afterwards. Commands, outputs and figures are in `evidence/timings.txt`, written by an
+  editor as UTF-8.
+- Nothing broke on the clean clone, so no code, test, draft or build file changed. Git Bash `bash ./mvnw -B
+  verify` and `bash ./demo.sh` exited 0; the cold-cache build on an empty folder and five `.\mvnw.cmd -B verify`
+  runs in a row were green with 0 failures, 0 errors and 1 skipped (`UsedBeforeDefinedTest`); the demo timing
+  protocol gave PASS. `git ls-files -s` shows mode 100755 for `mvnw` and `demo.sh`, and `git ls-files --eol`
+  shows `i/lf` for every tracked file, `w/lf` for the drafts, `expected/`, `mvnw` and `demo.sh`, and `w/crlf` for
+  the two `.cmd` files.
+- Cold repository name: plan step 9 and the task for this step give `C:\scratch\<slug>-cold-repo`; spec criterion
+  16 gives `C:\scratch\terms-cold-repo`. Both mean one empty local repository for a cold run. The plan's name was
+  used, and `evidence/timings.txt` says so.
+- README: the "Demo time" sentence under "How to run" now gives the demo median and the `java Hello.java`
+  baseline median, copied from `evidence/timings.txt`, as M8 point 3 planned. No other README line changed.
+- Workflow file: its blob is the same as at `skeleton-green` and matches the CI description the specs share
+  (matrix of Ubuntu and Windows, Temurin 25, `shell: bash` on each run step, `./mvnw -B verify`, `./demo.sh`,
+  upload of `target/surefire-reports` and `report/` with `if: always()`). It has not been run. The rehearsal ran
+  on one Windows 11 machine and does not cover the Ubuntu leg. The README limits already say the workflow has
+  not been run.
+- Seen, not changed: the cold build prints `Building EU261 Rules Engine 1.0.0` because of the pom's `<name>`
+  element, already listed for Alex under S1, S2 and R26. The screenshot command in spec section 17 item 7 was not
+  run, because the screenshot was cut at the size checkpoint (criterion 24 is met by the text fallback).
+
 ## Disagreement log
 
 - 2026-11-23, test engineer step: `OracleCaseTest` first ran and matched `expected/edited.delta.txt` exactly. No

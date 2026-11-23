@@ -76,8 +76,8 @@ Other systems: `./demo.sh` and `./mvnw -B verify`. Demo needs JDK 22 or newer.
 `review` exits 0 when it finds no ERROR, 1 when it finds at least one, and 2 when the folder cannot be read, so
 a document workflow can stop on it. `USER_GUIDE.md` lists every issue code with an example and what to do.
 
-Demo time: not measured yet. The clean-clone rehearsal will record the demo median and a `java Hello.java`
-baseline median in `evidence/timings.txt`, and both figures will be copied here from that file.
+Demo time, from `evidence/timings.txt`: a median of 5.032 seconds over three runs of `.\demo.cmd` in a clean
+clone, beside a median of 0.643 seconds for a one-line `java Hello.java` timed on the same machine just before.
 
 ## The edited draft
 
