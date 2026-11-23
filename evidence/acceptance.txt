@@ -1,0 +1,189 @@
+defined-terms-check: acceptance check (plan section (d) step 11, spec section 9)
+
+Run by the acceptance agent on 2026-11-23, finished 11:20 (UTC+00:00, from Get-Date -Format o), on commit
+5df11d534ac32e11ce1b8885af044481b73573a1 with a clean working tree. Written by an editor as UTF-8.
+Every figure below was printed by a command run in this step, except the demo timing figures of criteria 2 and 16,
+which plan step 11 says to take from evidence/timings.txt.
+Machine: Windows 11 Home 10.0.26200, java version "26.0.1" 2026-04-21, free physical memory 1,708,316 KB before the
+first build. No java process was running before the first build, and one Maven build ran at a time.
+Commands ran from the repo root in Windows PowerShell unless marked Git Bash. The grep patterns of criteria 17 to 21
+and 23 run from the spec and are not written here (R2-D35); each grep is named by its criterion number only.
+
+Cuts in force (DECISIONS.md, "Size checkpoint", spec section 16 cut order): metamorphic relations M4 and M6, the
+terms index in the HTML review, and unit tests beyond the section 11 minimums, in part. The first item of the cut
+order, the screenshot, was taken back in the docs step (DECISIONS.md, "Docs step"), so criterion 24 is checked on
+its screenshot branch.
+
+Result: every criterion from 1 to 26 PASS, with metamorphic relations M4 and M6 cut (criterion 6).
+
+
+1. PASS
+   .\mvnw.cmd -B verify: exit 0.
+   Tests run: 112, Failures: 0, Errors: 0, Skipped: 1
+   BUILD SUCCESS
+   The one skipped class is terms.check.UsedBeforeDefinedTest, disabled as the hand-written slot.
+
+2. PASS
+   .\demo.cmd, run once in the repo: exit 0, 72 lines. The first line is the section 10 header and carries the
+   notice the criterion names. demo.cmd runs tools\JavaCheck.java and then src\main\java\terms\Main.java on the JDK
+   source launcher, with no Maven. A scan of src/main and tools for network and child process APIs found none.
+   Timing, from evidence/timings.txt (DevOps clean-clone pass on commit 2630401; git diff --stat 2630401 HEAD shows
+   no change under src/main, tools, demo.cmd or demo.sh since):
+   free physical memory 1,723,120 KB before the runs
+   baseline java Hello.java: 0.643 s, 0.670 s, 0.637 s, median 0.643 s
+   demo .\demo.cmd: 4.925 s, 5.415 s, 5.032 s, median 5.032 s
+   PASS: the demo median is at most 30 seconds. Both medians were recomputed from the three runs and agree.
+
+3. PASS
+   java src\main\java\terms\Main.java review drafts\edited: exit 1.
+   SUMMARY 7 errors, 11 warnings
+   Finding lines per code: UNDEFINED 2, UNUSED 2, DEFINED_TWICE 3, CASE 5, BROKEN_XREF 2, MISSING_COVER_FIELD 1,
+   BLANK 3, USED_BEFORE_DEFINED 0 (not active).
+   java src\main\java\terms\Main.java review drafts\clean-control: exit 0.
+   SUMMARY 0 errors, 8 warnings
+   So the clean control's exit code matches its summary. ExitCodeTest: 3 tests, 0 failures, in the criterion 1 run.
+
+4. PASS
+   .\mvnw.cmd -B -Dtest=OracleCaseTest test: exit 0, Tests run: 1, Failures: 0, Errors: 0, BUILD SUCCESS.
+   expected/edited.delta.txt holds 11 lines starting "+ ", 1 line starting "- " and 0 KNOWN_GAP lines, so the
+   README limits section needs no KNOWN_GAP line.
+
+5. PASS
+   .\mvnw.cmd -B -Dtest=CleanControlGoldenTest test: exit 0, Tests run: 1, Failures: 0, Errors: 0, BUILD SUCCESS.
+   git log --format=%H -- expected/clean-control.report.txt lists one commit:
+   8ce04dd8e66851cbc559e43ee695de82767d276c
+   That is the commit that created the file. DECISIONS.md (M7, golden file) records this hash and how the file was
+   saved as printed. The file has not changed since.
+
+6. PASS for the four relations built; M4 and M6 cut
+   .\mvnw.cmd -B -Dtest=MetamorphicTest test: exit 0, Tests run: 4, Failures: 0, Errors: 0, BUILD SUCCESS. Printed:
+   M5 blank a filled cover page value: no violation found in 5 distinct edits (25 seeded draws); D is every distinct
+   edit the draft allows (5)
+   M2 delete the parentheses that define a term used twice: no violation found in 4 distinct edits (25 seeded
+   draws); D is every distinct edit the draft allows (4)
+   M3 add a definition of a fresh term that is never used: no violation found in 16 distinct edits (25 seeded
+   draws); D is at least 5, of 22 the draft allows
+   M1 rename a multi-word defined term everywhere: no violation found in 9 distinct edits (25 seeded draws); D is
+   at least 5, of 11 the draft allows
+   M4 and M6 are cut under item 2 of the spec's cut order (DECISIONS.md, "Size checkpoint"). The stop line names
+   M1 to M3 and M5, and all four are here.
+
+7. PASS
+   .\mvnw.cmd -B -Dtest=HtmlSafetyTest test: exit 0, Tests run: 2, Failures: 0, Errors: 0, BUILD SUCCESS.
+   .\mvnw.cmd -B -Dtest=HighlightOffsetTest test: exit 0, Tests run: 2, Failures: 0, Errors: 0, BUILD SUCCESS.
+   Read in this step: HtmlSafetyTest reviews a draft holding a script tag, an ampersand and double quotes, checks
+   each comes out as an entity, and checks the page and both demo pages for no script tag and no src or href that
+   is a web address. HighlightOffsetTest walks every finding on both sample drafts and compares the unescaped text
+   inside its mark with raw.substring(offset, offset + length).
+
+8. PASS
+   .\mvnw.cmd -B -Dtest=UserGuideCoverageTest test: exit 0, Tests run: 3, Failures: 0, Errors: 0, BUILD SUCCESS.
+   Checked by hand as well: the 9 lines printed by the codes command equal the lines between the codes:start and
+   codes:end markers of USER_GUIDE.md apart from the guide's two code fence lines (diff), and each of the eight
+   issue codes has one heading line in the guide.
+
+9. PASS
+   .\mvnw.cmd -B -Dtest=DefinitionPatternTest test: exit 0, Tests run: 12, Failures: 0, Errors: 0, BUILD SUCCESS.
+   Read in this step: two matching and two non-matching tests for each of the three patterns, including the
+   (defined below) case and curly-quoted terms written as Java unicode escapes.
+
+10. PASS
+   .\mvnw.cmd -B -Dtest=LongInputTest test: exit 0, Tests run: 1, Failures: 0, Errors: 0, time elapsed 0.773 s,
+   BUILD SUCCESS. The test builds a draft of SIZE = 200 * 1024 and runs it under assertTimeout of 30 seconds.
+
+11. PASS
+   .\demo.cmd counts, .\demo.cmd sample edited and .\demo.cmd sample clean: each exit 0. Their outputs, 3, 38 and
+   27 lines, each appear line for line in README.md, at lines 155, 53 and 99 (diff after removing carriage returns).
+   .\mvnw.cmd -B -Dtest=ReadmeBlocksTest test: exit 0, Tests run: 1, Failures: 0, Errors: 0.
+   .\mvnw.cmd -B -Dtest=ReadmeFirstScreenTest test: exit 0, Tests run: 2, Failures: 0, Errors: 0.
+
+12. PASS
+   .\mvnw.cmd -B "-Dtest=Ascii*Test" test: exit 0, Tests run: 4, Failures: 0, Errors: 0 (AsciiOutputTest 2,
+   AsciiSourceTest 2). AsciiSourceTest asserts that drafts/clean-control/standard-terms.md and
+   expected/edited.delta.txt are among the files it scanned, so it covers the drafts.
+   .\mvnw.cmd -B -Dtest=FixturePathCaseTest test: exit 0, Tests run: 1, Failures: 0, Errors: 0.
+   .\mvnw.cmd -B -Dtest=DeterminismRulesTest test: exit 0, Tests run: 2, Failures: 0, Errors: 0.
+   A separate byte scan of drafts, expected, src, tools, the Markdown docs, evidence, oracle, pom.xml, the demo
+   scripts and .github found no byte at or above 128.
+
+13. PASS
+   .\mvnw.cmd -B -Dtest=StructureTest test: exit 0, Tests run: 1, Failures: 0, Errors: 0, BUILD SUCCESS.
+   .\demo.cmd counts printed:
+   Java lines (non-blank, non-comment, src/main plus src/test): 3353 in 75 files (cap 3450)
+   Longest line: 120 characters at src/main/java/terms/check/DefinedTwiceCheck.java:30 (limit 120)
+   Largest class: 163 lines in src/test/java/terms/MetamorphicTest.java (limit 200)
+
+14. PASS
+   Git Bash, git clone of the repo into a new folder under C:\scratch (HEAD 5df11d5, git status --short empty).
+   bash ./mvnw -B verify: exit 0, 14 seconds by date +%s.
+   Tests run: 112, Failures: 0, Errors: 0, Skipped: 1
+   BUILD SUCCESS
+   bash ./demo.sh: exit 0, 72 lines. git status --short afterwards printed nothing. The clone was deleted after
+   criterion 15.
+
+15. PASS
+   In the clone: git ls-files -s mvnw demo.sh shows 100755 for both.
+   git ls-files --eol drafts expected mvnw demo.sh: all 9 files show i/lf and w/lf.
+   git ls-files --eol demo.cmd mvnw.cmd: both show i/lf and w/crlf.
+
+16. PASS
+   Read from evidence/timings.txt, not rerun: five runs of .\mvnw.cmd -B verify in a row, each exit 0 with 112
+   tests, 0 failures, 0 errors and 1 skipped (9.2 s to 11.2 s); a cold-cache run, exit 0, 26.5 s, on a local
+   repository folder counted empty just before it; free physical memory; three baseline runs and three demo runs,
+   both medians and PASS. The cold folder was named C:\scratch\defined-terms-check-cold-repo, the name plan step 9
+   gives, where criterion 16 names terms-cold-repo; DECISIONS.md ("DevOps clean-clone pass") records why. Both
+   name one empty local repository.
+
+17. PASS
+   Git Bash, the dash grep of criterion 17 over the repo (excluding .git and target): exit 1, no output.
+   Run again after this file was written: no output.
+
+18. PASS
+   Git Bash, both company-name greps of criterion 18 (files, and commit messages): no output.
+   Run again after this file was written and committed: no output.
+
+19. PASS
+   Git Bash, the wording grep of criterion 19 over README.md, USER_GUIDE.md, NOTICE.md, drafts/CHANGES.md, oracle
+   and evidence: no output. Run again after this file was written: no output.
+
+20. PASS
+   Git Bash: the count grep of criterion 20 on README.md printed 1. The listing grep of criterion 20 (excluding
+   .git, target, evidence and DECISIONS.md) listed only ./README.md.
+
+21. PASS
+   Git Bash: the three greps of criterion 21 on head -n 40 README.md printed 1, 1 and 1. The attribution grep
+   printed README.md:1 and NOTICE.md:1. The grep of criterion 21 on drafts/CHANGES.md printed 2.
+
+22. PASS
+   Git Bash: the git ls-files command of criterion 22 printed nothing. grep -c on pom.xml for the dependency
+   element printed 1: org.junit.jupiter:junit-jupiter 5.14.4, scope test.
+
+23. PASS
+   Git Bash: the grep of criterion 23 over src printed nothing.
+
+24. PASS (screenshot branch)
+   docs/review.png exists, 63204 bytes, and starts with the PNG signature. README.md line 5, above the first
+   level-2 heading at line 29, is the image line with the alt text of spec section 12. DECISIONS.md ("Docs step")
+   records the exact Edge command, the date 2026-11-23 and commit 4e403716ddd494b873c6acc14a96cdf75af9a835.
+   The image was opened in this step: it is the HTML review of drafts/edited with highlights, not an error page.
+
+25. PASS
+   java tools\JavaCheck.java: exit 0. LICENSE, NOTICE.md, USER_GUIDE.md, DECISIONS.md and
+   .github/workflows/ci.yml exist. DECISIONS.md holds the checkpoint line count ("2517 in 61 files (cap 3450)"),
+   the oracle step record (folder, files given, listings before and after, copy-back commands and commit
+   59b71a58fa0170ae39bb1c13a0628b80de750a64) and the disagreement log.
+
+26. PASS
+   The vault cheat sheet cheat-sheets/defined-terms-check.md exists, 720 lines, with the vault frontmatter
+   (project, type, status, updated), an H1 and a Last updated line, and a section for each item of spec section 13:
+   what it does, where it came from, the contract primer, a core walk of five classes, the stories, questions that
+   will hurt, the role statement, say this only after you have done it, and the drills. Read only, not changed.
+
+
+Seen while checking, not criteria:
+- Every Maven build prints "Building EU261 Rules Engine 1.0.0", because the pom's name element still holds the
+  skeleton repo's display name. DECISIONS.md logs it (S1, S2, R26) for Alex to decide.
+- The counted Java lines are 97 under the cap, and the longest line is at the 120 character limit.
+- The workflow file has not been run, and nothing here covers the Ubuntu leg.
+- DECISIONS.md ("Disagreement log", fixer step) records that the oracle case matched on its first run partly by
+  construction, because the builders read the oracle's notes and delta while building.
