@@ -28,7 +28,8 @@ The scripts need JDK 22 or newer.
 
 - Every file in the folder whose name ends in `.md` or `.txt`, read as UTF-8, in name order. Subfolders and
   other files are ignored. A file whose name starts with `cover-page` is a cover page; every other file is a
-  body document.
+  body document. One cover page per agreement is supported: a second file whose name starts with `cover-page`
+  is a read error.
 - The text is normalised in memory before any check, and the file itself is never changed:
   - curly double quotes (U+201C, U+201D) become `"`, and curly single quotes (U+2018, U+2019) become `'`;
   - a non-breaking space (U+00A0) becomes a space;

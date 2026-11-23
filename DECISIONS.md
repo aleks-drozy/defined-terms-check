@@ -184,6 +184,43 @@ Sections are added as the build goes on. Every figure here comes from a command 
   commit, because a commit cannot hold its own hash. `git show HEAD:<path> | cmp - "$O/<path>"` showed each
   committed file identical to the oracle's.
 
+## Modules
+
+### M1. Reader, normaliser and hygiene scans (2026-11-23)
+
+- `terms.read`: `SourceFile`, `CoverLink`, `Agreement`, `Normaliser`, `DraftReader` and `DraftReadException`, as
+  `docs/BUILD_PLAN.md` M1 gives them. Points the plan leaves open:
+  1. `rawOffset[text.length()]` is `raw.length()`. `SourceFile.rawEnd(textEnd)` is the raw position just after
+     the last kept character before `textEnd`, so a highlight of a term written `("**MNDA**")` stops before the
+     closing bold marker, which `rawOffset[textEnd]` would take in. Later modules may use either.
+  2. `Agreement.name` is the folder path as given, with forward slashes (for example `drafts/edited`).
+  3. `Normaliser.normalise(raw)` gives an empty file name, so the text is read as a body document.
+  4. A link's field is the normalised text between `<span class="coverpage_link">` and the next `</span>`. A
+     link that never closes records nothing.
+  5. File names are sorted as strings, not as `Path` objects, because Windows compares paths ignoring case and
+     the order could then differ between operating systems.
+  6. Read errors, each a `DraftReadException` with a plain message and forward slashes: `no such folder: X`,
+     `no .md or .txt file in X`, `X/name is not UTF-8 text`, `X/name is a second cover page file; one cover page
+     per agreement is supported`, and `cannot list X` or `cannot read X/name` for any other I/O failure. The
+     one-cover-page sentence was added to the guide's "What it reads".
+- Hygiene scans, in package `terms`: `StructureTest` (the three `LineCounter` limits on the repo),
+  `AsciiSourceTest` (the eight file types outside `target` and `.git`; it also fails if the drafts or
+  `expected/` stop being scanned) and `DeterminismRulesTest` (the round 2 list of the failover-bench spec
+  section 3, without `new HashMap` and `new HashSet`). The ASCII and determinism tests each have a case showing
+  the scan finds a planted break.
+- `DeterminismRulesTest` also bans `Locale.getDefault`, and `.toLowerCase()` and `.toUpperCase()` with no
+  argument, because they read the default locale: ground rule 29 of the round 2 plan says main code reads no
+  default locale and a test checks it, and the failover-bench list covers only `String.format` and
+  `formatted`. Use `toLowerCase(Locale.ROOT)` or `equalsIgnoreCase`. A banned name inside a comment is found
+  too; the scan stays a plain text search.
+- For later builders: a Java unicode escape written through the agent's file tools came out as the character
+  itself. `AsciiSourceTest` caught it, and the escapes were put back with `perl`, writing the backslash as
+  `\x5C`. Check new escapes with `od -c`.
+- Size: `java src/main/java/terms/Main.java counts` printed 852 counted Java lines after this module. The same
+  command on `git archive` of commit `3acc69f` in a scratch folder printed 428, so the module added 424 lines
+  against its budget of 260. The brief's five test classes, with their imports, are most of the difference;
+  the code was simplified once before this figure (from 493 added).
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.
