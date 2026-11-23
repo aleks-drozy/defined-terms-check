@@ -221,6 +221,43 @@ Sections are added as the build goes on. Every figure here comes from a command 
   against its budget of 260. The brief's five test classes, with their imports, are most of the difference;
   the code was simplified once before this figure (from 493 added).
 
+### M2. Structure (2026-11-23)
+
+- `terms.structure`: `Clause`, `ClauseIndex` (`build`, `clauses`, `exists`, and `at(file, offset)` for the clause
+  at a position), `CoverField`, `OptionGroup`, `CoverPage` (`fields`, `inSignatureTable`), `Where`, `Sentences`
+  (`startsSentence`, `onHeadingLine`), and a small public `Lines` helper (line start, end and number, heading
+  level) for later modules. Points the guide leaves open, each the plainest reading of its "Structure" section:
+  1. A clause starts at the first column with `N.`, `N.N` or `N.N.` (one to four digits each), then a space or the
+     end of the line. `5 days`, `3.Text` and an indented `4.` start no clause. Clause positions are half-open:
+     `at` gives the clause with `start <= offset < end`, and null before the first clause.
+  2. Sub-clause letters are kept once each, in the order they first appear. A bracket straight after a digit,
+     as in `Section 6(d)`, is neither at a line start nor after a space, so it makes no sub-clause. This is the
+     reading in `oracle/NOTES.md` (gaps, item 3).
+  3. A field's offset is the first character of its name; an empty `### ` heading is no field. A value is its
+     non-blank lines, trimmed and joined by one space. A heading field's value is its whole section up to the
+     signature table, label lines included: with no labels that is the same text the guide's value rule gives.
+  4. A heading of any other level ends a field's section, so a `Label:` line after it is no field. `Where.of`
+     on a cover page names the last field whose line starts at or before the position (`top` before the first),
+     because the guide offers no other name after the first field. No draft has such a heading.
+  5. A checkbox line joins the option group of the open `Label:` field, or of the heading field when no label is
+     open. Checkbox lines before the first level-3 heading belong to no field.
+  6. The signature table is a cover page line starting `|` with no `### ` line after it. It ends the value of
+     the heading and label fields above it; a line after the table still points at the last field.
+  7. "The first word on its line" is read as: no letter or digit comes before the word on its line except inside
+     the markers `N.`, `N.N`, `(a)`, `[x]`, `[X]` and `[ ]`. Quotes, brackets, `#`, `-` and `*` are not words, so
+     the term in a line that starts `"Term" means` starts a sentence. Heading lines start in the first column.
+- Checked against the oracle's reading without running any check: both drafts have eleven clauses with
+  sub-clauses only in 2 (a to c), 3 (a to d) and 6 (a to c), as `oracle/NOTES.md` lists them, and on the edited
+  cover page the fields, the `Effective Date` and `Jurisdiction` values, the two option groups, the where of the
+  `By signing` line and of `CC BY` (`MNDA Modifications`) and the signature table agree with the notes.
+  `ClauseIndexTest` and `CoverPageTest` keep these checks. No disagreement.
+- For later builders: a double backslash written in a Bash heredoc came out as a single one, so the regular
+  expressions did not compile; they were fixed with `perl`, writing the backslash as `\x5C`.
+- Size: `java src/main/java/terms/Main.java counts` printed 1289 counted Java lines after this module, against
+  852 for commit `bbf878f` (`git archive` in a scratch folder), so the module added 437 lines (242 main, 195
+  test) against its budget of 230. The code was simplified once before this figure (from 452 added); the three
+  test classes, including the checks on the real drafts, are most of the difference.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.
