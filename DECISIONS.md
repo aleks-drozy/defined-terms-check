@@ -34,3 +34,52 @@ Sections are added as the build goes on. Every figure here comes from a command 
   - `.\demo.cmd counts`: printed the three-line numbers block with `(cap 3450)`, exit code 0. Its first line:
     `Java lines (non-blank, non-comment, src/main plus src/test): 297 in 6 files (cap 3450)`.
     This figure goes out of date with the next commit. Run the command for a current one.
+
+### S2. Contract documents for the oracle step (2026-11-23)
+
+- Written by the build manager before any checker code, from spec sections 5 and 7: `USER_GUIDE.md` (the
+  issue-code section with the `codes:start` and `codes:end` block, the `UNDEFINED` phrase rule of spec section
+  5.5 copied into the `UNDEFINED` section, the stop list, and the rest of the guide's outline),
+  `drafts/clean-control/*`, the clean-control rows of `drafts/CHANGES.md`, and `NOTICE.md`.
+- Code that goes with them: `IssueCode` (with the severity label and one-line meaning of each code),
+  `Severity`, `StopList` and the `codes` command. `UserGuideCoverageTest`, the test the spec names, checks that
+  every code has a `### CODE` section, that `codes` prints exactly the block between the markers (fence lines
+  left out), and that the stop list section names every word in `StopList`.
+- The clean control was made in Git Bash from the saved files in `C:\scratch\round2-sources\legal-fintech-ai\`:
+  `tail -n +6` to drop the saved-file header, `sed` to change curly quotes and apostrophes to ASCII, then `sed`
+  for each cover page fill. Every change is a row in `drafts/CHANGES.md`. The cover page line
+  `List any modifications to the MNDA` was treated as a placeholder and filled with `None.`.
+- Points the spec leaves open, settled in the guide so the oracle step and the builders work from one reading.
+  Each is the plainest reading of the spec; none was chosen to remove a clean-control finding.
+  1. Every finding is identified by code, file, where and subject. Where is `cl N` in a body document, the
+     field name on a cover page, or `top` before the first clause or field. The subject of each code is stated
+     in its section. These are the keys of the oracle's delta lines.
+  2. Uses are matched ignoring case, longest term first, outside every definition. Only exact-case uses and
+     links count as used for `UNUSED`; the others are what `CASE` looks at.
+  3. Numbered clauses are looked for in body documents only.
+  4. A field's value ends at the next heading, the next `Label:` line or the signature table. A `Label:` line
+     starts with one to four capitalised words and a colon. A heading field with `Label:` lines is not checked
+     for a value itself; its label fields are.
+  5. The signature table is the lines starting with `|` after the last level-3 heading, as the spec words it.
+     Text after the table is checked as part of the last field's section.
+  6. Sentence starts also skip checkbox marks, and "after a full stop and a space" is read as: the nearest
+     character before the word that is not a space is `.`, `?`, `!` or `:`.
+  7. An `UNDEFINED` occurrence is a place where the phrase rule's cutting produces the candidate; a candidate
+     is never searched for inside a longer run. Candidates keep their capitals, and uses are counted across all
+     files of the agreement.
+  8. `DEFINED_TWICE` gives one finding per definition after the first, in reading order: ERROR when an earlier
+     definition of the term is in the same file, WARN otherwise.
+  9. `CASE` gives one finding per use, so relation M6 adds exactly one. Text written entirely in capitals is
+     not exempt.
+  10. `BROKEN_XREF` reads `Section`, `Clause` and `Paragraph` with a capital letter, followed by `N`, `N.N`,
+      `N(x)` or `N.N(x)`.
+  11. Bracket text for `BLANK` runs from a `[` to the next `]` on the same line. A placeholder inside a value is
+      one finding; the field still has a value.
+  12. In the parenthetical and means patterns the quoted term starts with a capital letter, stays on one line
+      and is at most 60 characters long.
+- The stop list was fixed here, before any run: the twelve month names, the seven day names, and the first
+  words Section, Clause, Paragraph, Schedule and Annex, compared ignoring case.
+- The pom's `<name>` element is left as copied. The shared edit list for the skeleton allows only the
+  artifactId to change in the pom. It reaches no output. Changing it is a point for Alex before any push.
+- `OracleCaseTest` is written in the test engineer's step (plan step 6, which runs the comparison against the
+  oracle files), not in a build module, so no builder's commit waits on a disagreement being settled.

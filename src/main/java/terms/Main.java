@@ -2,13 +2,14 @@ package terms;
 
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import terms.check.IssueCode;
 import terms.report.Counts;
 
 /** Command line entry point. The demo scripts start this file with the JDK source launcher. */
 public final class Main {
 
     static final String DEMO_LINE = "Defined Terms Check skeleton: build and demo wiring only, no checks yet.";
-    static final String USAGE = "usage: [demo] | counts";
+    static final String USAGE = "usage: [demo] | codes | counts";
 
     private Main() {
     }
@@ -25,6 +26,10 @@ public final class Main {
     static int run(String[] args, PrintStream out) {
         if (args.length == 0 || args[0].equals("demo")) {
             out.println(DEMO_LINE);
+            return 0;
+        }
+        if (args[0].equals("codes")) {
+            out.print(IssueCode.block());
             return 0;
         }
         if (args[0].equals("counts")) {
