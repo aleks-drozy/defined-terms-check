@@ -146,9 +146,9 @@ edited draft.
 From `.\demo.cmd counts`:
 
 ```
-Java lines (non-blank, non-comment, src/main plus src/test): 2883 in 72 files (cap 3450)
+Java lines (non-blank, non-comment, src/main plus src/test): 3118 in 75 files (cap 3450)
 Longest line: 120 characters at src/main/java/terms/check/UndefinedCheck.java:55 (limit 120)
-Largest class: 107 lines in src/main/java/terms/define/UseFinder.java (limit 200)
+Largest class: 153 lines in src/test/java/terms/MetamorphicTest.java (limit 200)
 ```
 
 ## How it works
@@ -180,10 +180,27 @@ and loads nothing from anywhere.
 - The edited draft and its expected findings (`expected/edited.delta.txt`) were written by a separate agent from
   the user guide and the clean draft, in a folder without the code. Its working for each line is in
   `oracle/NOTES.md`.
-- `OracleCaseTest` is to compare the edited draft's findings, minus the clean control's, with that file.
-  `MetamorphicTest` is to make seeded edits with a known effect: rename a term everywhere, remove a definition,
-  add an unused definition, blank a cover page value. Neither is written yet at this commit; both come in the
-  test step.
+- `OracleCaseTest` takes the edited draft's findings minus the clean control's and compares them with that file,
+  line for line. On its first run they matched, so neither side changed.
+- `MetamorphicTest` makes seeded edits to the clean control, each with an exact expected change in the findings.
+  M1: rename a multi-word defined term everywhere, and nothing changes but its name. M2: delete the brackets that
+  define a term used at least twice, and exactly one `UNDEFINED` is added for it, with only findings about that
+  term removed. M3: add a definition of a fresh term that is never used, and exactly one `UNUSED` is added. M5:
+  blank a filled cover page value with a bracketed placeholder, and exactly one `BLANK` is added. Two relations
+  in the spec, swapping clause numbers and lower-casing a term, were cut for size. Every draw uses a fixed seed.
+  An edit counts once however often it is drawn, by what it targets (the term, the definition, the clause and
+  wording, the field), so repeated draws do not raise the figure. One line per relation, as printed by
+  `.\mvnw.cmd -B -Dtest=MetamorphicTest test`:
+
+  ```
+  M1 rename a multi-word defined term everywhere: no violation found in 9 distinct edits (25 seeded draws); D is at least 5, of 11 the draft allows
+  M2 delete the parentheses that define a term used twice: no violation found in 4 distinct edits (25 seeded draws); D is every distinct edit the draft allows (4)
+  M3 add a definition of a fresh term that is never used: no violation found in 16 distinct edits (25 seeded draws); D is at least 5, of 22 the draft allows
+  M5 blank a filled cover page value: no violation found in 5 distinct edits (25 seeded draws); D is every distinct edit the draft allows (5)
+  ```
+
+- `LongInputTest` reviews a generated draft of more than 200 KB, text and HTML, within a 30 second limit set wide
+  on purpose: it is there to catch runaway pattern matching, not to time the tool.
 - The clean control is the false-alarm check. Its review is committed as `expected/clean-control.report.txt`
   exactly as first printed, and `CleanControlGoldenTest` compares every run with it.
 - Disagreements between the checker and the expected findings are logged in `DECISIONS.md`, with which side

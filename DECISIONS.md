@@ -583,6 +583,91 @@ Sections are added as the build goes on. Every figure here comes from a command 
 - Checked: `.\mvnw.cmd -B verify` gave BUILD SUCCESS with 99 tests, 0 failures, 0 errors and 1 skipped, and
   `.\demo.cmd` exited 0 printing the header and both HTML paths. No disagreement with the oracle's files.
 
+## Test engineer step (plan step 6, 2026-11-23)
+
+- Written by a test engineer agent that wrote no module in this repo, from spec sections 8, 9 (criteria 4, 6 and
+  10), 11 and 17 and `docs/BUILD_PLAN.md` ("Not in these modules"). Added: `OracleCaseTest`, `MetamorphicTest`
+  with relations M1, M2, M3 and M5, and `LongInputTest`, all in package `terms`. Nothing under `src/main` changed,
+  and no oracle file, draft, golden file, `USER_GUIDE.md` rule or stop-list entry was edited. No look-alike beyond
+  the section 11 minimums was added, as the build plan says. The minimums were already met (`@Test` methods,
+  `grep -c`): normaliser 8 of 8, structure 10 of 8, definition patterns 12 of 12, the seven check classes 25 of 14,
+  phrase rule 9 of 6 (`UndefinedPhraseTest`, also counted among the check classes), and the empty folder and non-UTF-8 cases in `ExitCodeTest` with `LongInputTest` for
+  robustness.
+- Points the spec leaves open, each the plainest reading:
+  1. `OracleCaseTest` compares finding keys as multisets: the edited draft's keys not in the clean control's give
+     `+` lines, the reverse `-` lines, and the sorted result must equal the delta file's `+ ` and `- ` lines (`#`
+     and blank lines skipped). The delta file has no `*` where and no `KNOWN_GAP` line. The test does not treat
+     `*` as a wildcard (kept out for the size ceiling), so a `*` line added later shows as a mismatch to settle and
+     never passes unseen. A `KNOWN_GAP` line is taken out of the comparison on both sides, and its key must appear
+     in the README's "Limits" section (criterion 4); the same test method checks it.
+  2. `MetamorphicTest` reads the clean control with `DraftReader`, edits the raw text in memory, and reviews it
+     through `Normaliser.normalise(name, raw)` and `Checker.review`, the calls the reader makes. A finding is
+     compared as `CODE|file|where|subject|SEVERITY`. The detail is left out: it is fixed prose, and some of it names
+     the term or says "cover page", so a rename would change it for no reason the relation is about.
+  3. Distinct edits are counted by what an edit targets: M1 the term (11 multi-word defined terms), M2 the
+     definition (4, point 5), M3 the clause and the form of the definition (11 clauses times 2 forms), M5 the field
+     (5). The fresh words and placeholders drawn for an edit do not make it a different edit, so repeated draws do
+     not raise D (R2-D36). Each relation has its own `Random`, seeded with 20261123 plus the relation number, and
+     every one of its 25 draws uses it.
+  4. M1 keeps the term's linking words and `&` and gives every other word a fresh word, so every run of the phrase
+     rule keeps its length. `grep -o -i` on the clean control showed each multi-word term written only as defined,
+     in lower case or in capitals, so those three forms are renamed by plain replacement, in the drafts and in the
+     expected keys alike. The test asserts that no fresh word is in either draft.
+  5. M2 targets are the parenthetical definitions of multi-word terms that have one definition and at least two
+     exact uses: `Standard Terms` (cover page) and `Disclosing Party`, `Receiving Party` and `Confidential
+     Information` (cl 1). `Cover Page` is defined in both files, so it stays defined when one definition goes and is
+     not a target. The edit removes the space, the brackets and the quoted term. "The only finding removed is about
+     that definition" is read as: every removed finding has the term, ignoring case, as its subject, so the `CASE`
+     finding on `receiving party` may go with its definition.
+  6. M3 appends one sentence to the end of a clause's line: `A party may name a delegate ("**X Y**").` or
+     `"X Y" means a party's delegate.`, with two fresh words. Expected: exactly one `UNUSED` at that clause with the
+     fresh term as subject, and nothing else.
+  7. M5 targets the five filled values written on a line of their own: `Purpose`, `Effective Date`, `Governing
+     Law`, `Jurisdiction` and `MNDA Modifications` (its `None.` line). `MNDA Term` and `Term of Confidentiality`
+     hold option groups, whose blanking would also fire `BLANK` rule 3, and the value of `Governing Law &
+     Jurisdiction` is its two label lines, so they are not targets. Expected: exactly one `BLANK` (rule 1) at the
+     field with the placeholder as subject, since a field holding a placeholder still has a value (S2, point 11).
+  8. `LongInputTest` writes eight long lines aimed at backtracking (a capitalised run of 6,000 words, 3,000 `Of the`,
+     an unclosed bracket of 20,000 characters, an unclosed `("` with 20,000 capitals, a quote with 4,000 `Term ` and
+     no closing quote, 3,000 `Section ` then `1.2.3`, 5,000 bold markers, 20,000 spaces), then the clean control's
+     standard terms repeated until the file is at least 200 KB, beside the clean cover page. It runs
+     `review <folder> --html <folder>` inside the non-preemptive `assertTimeout` of 30 seconds. Clause numbers
+     repeat in each copy; the exit code is 1 because each copy defines its terms again in the same file.
+- Results. `.\mvnw.cmd -B verify` on 2026-11-23: BUILD SUCCESS, 105 tests, 0 failures, 0 errors, 1 skipped
+  (`UsedBeforeDefinedTest`). `OracleCaseTest` matched `expected/edited.delta.txt` on its first run (11 `+` lines,
+  1 `-` line). `MetamorphicTest` printed:
+
+  ```
+  M5 blank a filled cover page value: no violation found in 5 distinct edits (25 seeded draws); D is every distinct edit the draft allows (5)
+  M2 delete the parentheses that define a term used twice: no violation found in 4 distinct edits (25 seeded draws); D is every distinct edit the draft allows (4)
+  M3 add a definition of a fresh term that is never used: no violation found in 16 distinct edits (25 seeded draws); D is at least 5, of 22 the draft allows
+  M1 rename a multi-word defined term everywhere: no violation found in 9 distinct edits (25 seeded draws); D is at least 5, of 11 the draft allows
+  ```
+
+- Compared with the oracle's notes as well: the clean-control findings that `oracle/NOTES.md` section 1 lists as
+  left unchanged by the edits (7), plus the one its line 5 removes, are by code and subject, and by file and where
+  where the notes give them, the 8 findings of `expected/clean-control.report.txt`, so the oracle's reading of the
+  clean control agrees with the checker's. The
+  look-alikes of its section 3 give no finding, since any would be an extra `+` line.
+- A one-off check that the new tests can fail for the right reason, in `C:\scratch\dtc-te-teeth\` (never in the
+  repo, nothing of it committed; not a planted-defect mechanism, ground rule 22): `git archive` of commit `e91522c`
+  plus the three new test files, then four one-line changes in `terms.check`: `UNUSED` reported only for cover page
+  fields, `CASE` taking a term of more than 12 characters as multi-word, `BLANK` skipping brackets on the cover page,
+  and `UNDEFINED` needing 20 counted uses. `.\mvnw.cmd -B "-Dtest=OracleCaseTest,MetamorphicTest" test` there gave
+  5 tests and 5 failures, each with its own message: M1 on renaming `Cover Page`, M2 with no `+` line on deleting
+  the definition of `Receiving Party`, M3 and M5 with no finding where one `UNUSED` and one `BLANK` were expected,
+  and `OracleCaseTest`.
+- README: "How the tests were checked" now describes the two tests, with the four lines above in M1 to M5 order
+  (copied from this run), and `LongInputTest`; the numbers block is the `counts` output below.
+- Size: `java src/main/java/terms/Main.java counts` printed `3118 in 75 files (cap 3450)` after this step, against
+  2883 after M8, so the step added 235 lines against its ceiling of 3,080 (197 left after M8). The first draft
+  printed 3179. One simplification (a delta helper shared by the two tests, one runner for the four relations,
+  plain replacement for the rename, no wildcard matching, no renumbering in the long draft) gave 3118. Every next cut
+  listed under "Size checkpoint" was already applied in M8, so none is left. As that section says, the step stops
+  here, 38 lines over its ceiling, and the manager decides. The figure is 90 percent of the hard cap, with 332 lines
+  left under it.
+
 ## Disagreement log
 
-Empty until `OracleCaseTest` first runs.
+- 2026-11-23, test engineer step: `OracleCaseTest` first ran and matched `expected/edited.delta.txt` exactly. No
+  disagreement, so nothing was settled and neither side changed. The four metamorphic relations found no violation.
