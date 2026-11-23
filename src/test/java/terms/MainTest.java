@@ -28,7 +28,8 @@ class MainTest {
     @Test
     void theDemoPrintsTheHeaderWordForWordBothSampleReviewsAndThePathsOfTheHtmlReviewsItWrote() {
         String header = "DEFINED TERMS CHECK | offline | Not legal advice | Not an Irish precedent"
-                + " | recognised definition patterns: see USER_GUIDE.md\n";
+                + " | recognised definition patterns: see USER_GUIDE.md\n"
+                + "Reads Markdown and plain text only; Word files are the first next step.\n";
         String paths = "HTML review: report/edited/review.html\nHTML review: report/clean-control/review.html\n"
                 + "how to read it: USER_GUIDE.md\n";
         String expected = header + SampleOutput.edited() + "\n" + SampleOutput.clean() + "\n" + paths;
@@ -45,6 +46,7 @@ class MainTest {
         assertTrue(SampleOutput.edited().startsWith("DRAFT drafts/edited (derived from Common Paper"));
         assertEquals(new Run(0, SampleOutput.edited()), run("sample", "edited"));
         assertEquals(new Run(0, SampleOutput.clean()), run("sample", "clean"));
+        assertTrue(run("review", "./drafts/clean-control").out().startsWith("DRAFT ./drafts/clean-control (derived"));
     }
 
     @Test
@@ -56,7 +58,8 @@ class MainTest {
 
     @Test
     void anUnknownCommandOrAMissingArgumentIsBadUsage() {
-        for (String[] args : List.of(new String[] {"nonsense"}, new String[] {"review"}, new String[] {"sample"})) {
+        for (String[] args : List.of(new String[] {"nonsense"}, new String[] {"review"}, new String[] {"sample"},
+                new String[] {"codes", "x"}, new String[] {"counts", "x"})) {
             assertEquals(new Run(2, Main.USAGE + "\n"), run(args));
         }
     }

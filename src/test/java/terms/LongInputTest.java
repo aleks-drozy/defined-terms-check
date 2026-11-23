@@ -34,6 +34,9 @@ class LongInputTest {
         }
         Files.writeString(folder.resolve("standard-terms.md"), body, StandardCharsets.UTF_8);
         Files.copy(clean.resolve("cover-page.md"), folder.resolve("cover-page.md"));
+        // One long line of repeated two-word capitalised phrases: each must not make the line be read again.
+        Files.writeString(folder.resolve("rooms.md"), "1. Rooms. " + "see Data Room y ".repeat(14000),
+                StandardCharsets.UTF_8);
         assertTrue(Files.size(folder.resolve("standard-terms.md")) >= SIZE);
         String shown = folder.toString();
         MainTest.Run run = assertTimeout(Duration.ofSeconds(30),

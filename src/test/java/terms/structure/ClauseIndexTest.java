@@ -43,6 +43,14 @@ class ClauseIndexTest {
     }
 
     @Test
+    void aClauseNumberInAHeadingOrBeforeATabCountsAndALetterAfterParagraphOrClauseIsNoSubClause() {
+        ClauseIndex index = index(Normaliser.normalise("terms.md", "## 1. Definitions\nText.\n2.\tReturn: (a) stop;"
+                + "\n\t(b) destroy, not under paragraph (d) or Clause (e).\n"));
+        assertEquals(List.of("1", "2"), index.clauses().stream().map(Clause::number).toList());
+        assertEquals(List.of("a", "b"), index.clauses().get(1).subLetters());
+    }
+
+    @Test
     void aCoverPageHasNoClausesAndWhereNamesTheClauseOrTop() {
         SourceFile a = Normaliser.normalise("a.md", "Preamble.\n1. One\n");
         SourceFile b = Normaliser.normalise("b.md", "7. Seven\n");

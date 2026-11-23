@@ -37,6 +37,8 @@ class HtmlSafetyTest {
         assertTrue(assertSafe(Path.of(Main.CLEAN_PAGE)).contains("(https://creativecommons.org/licenses/by/4.0/)"));
         String edited = assertSafe(Path.of(Main.EDITED_PAGE));
         assertTrue(edited.contains("(https://creativecommons.org/licenses/by/4.0/)"), edited);
+        assertTrue(edited.contains("<p>Not legal advice. Not an Irish precedent: the sample agreement is a US-style"
+                + " mutual NDA. Reads Markdown and plain text only; Word files are the first next step.</p>"), edited);
         assertTrue(edited.contains(" title=\"MISSING_COVER_FIELD ERROR: the cover page has no field named"
                 + " &quot;Notice Address&quot;\">"), edited);
     }

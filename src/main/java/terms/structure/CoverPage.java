@@ -42,21 +42,30 @@ public final class CoverPage {
             if (heading == null) {
                 continue;
             }
+            // A section has Label: fields only when its first line of text is one, named other than the heading.
             Matcher labelName = LABEL.matcher(line);
+            boolean labelLine = labelName.find() && !labelName.group(1).equals(heading.name)
+                    && (heading.labelled || !heading.seenText);
             if (inSignatureTable(file, start)) {
                 heading.valueEnded = true;
                 label = null;
-            } else if (labelName.find()) {
+            } else if (labelLine) {
                 label = new OpenField(labelName.group(1), start, text);
                 label.addValue(line.substring(labelName.end()));
                 fields.add(label);
             } else if (label != null) {
                 label.addValue(line);
             }
+            heading.labelled = heading.labelled || labelLine;
+            heading.seenText = heading.seenText || !line.isBlank();
             heading.addValue(line);
             // A heading's option groups are the checkbox lines before its first label; later ones go to the label.
-            heading.inGroup = heading.inGroup && label == null;
-            (label != null ? label : heading).addOption(line, start);
+            OpenField target = heading;
+            if (label != null) {
+                heading.inGroup = false;
+                target = label;
+            }
+            target.addOption(line, start);
         }
         return fields.stream().map(open -> new CoverField(open.name, open.value.toString(), open.offset, open.line,
                 open.groups)).toList();
@@ -64,10 +73,12 @@ public final class CoverPage {
 
     /** True on a line of the signature table: a cover page line that starts with | after the last level-3 heading. */
     public static boolean inSignatureTable(SourceFile file, int offset) {
+        if (!file.coverPage()) {
+            return false;
+        }
         String text = file.text();
         int lineStart = Lines.start(text, offset);
-        return file.coverPage() && text.startsWith("|", lineStart)
-                && !FIELD_HEADING.matcher(text).region(lineStart, text.length()).find();
+        return text.startsWith("|", lineStart) && !FIELD_HEADING.matcher(text).region(lineStart, text.length()).find();
     }
 
     /** A field while its section is read: its value so far and its option groups. */
@@ -79,6 +90,8 @@ public final class CoverPage {
         private final List<OptionGroup> groups = new ArrayList<>();
         private boolean valueEnded;
         private boolean inGroup;
+        private boolean seenText;
+        private boolean labelled;
 
         OpenField(String name, int offset, String text) {
             this.name = name;
@@ -93,8 +106,11 @@ public final class CoverPage {
             }
         }
 
-        /** A checkbox line joins the open option group or starts one; any other line ends the group. */
+        /** A checkbox line joins the open option group or starts one; a blank line is passed over; others end it. */
         void addOption(String line, int start) {
+            if (line.isBlank()) {
+                return;
+            }
             boolean box = line.startsWith("- [ ]") || line.startsWith("- [x]") || line.startsWith("- [X]");
             int tick = box && line.charAt(3) != ' ' ? 1 : 0;
             if (box && inGroup) {

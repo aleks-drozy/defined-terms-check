@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import terms.check.Phrases.Phrase;
+import terms.define.Definition;
 import terms.read.SourceFile;
 import terms.structure.CoverPage;
 import terms.structure.Sentences;
@@ -16,6 +18,9 @@ import terms.structure.Sentences;
  */
 public final class UndefinedCheck implements Check {
 
+    /** The linking words between the parts of a phrase such as "Disclosing Party and Receiving Party". */
+    private static final Pattern LINKED = Pattern.compile("(?: (?i:of|and|the|to|for|in))+ ");
+
     /** A counted use: the file it is in and the candidate as cut there. */
     private record CountedUse(String file, Phrase phrase) {
     }
@@ -23,21 +28,24 @@ public final class UndefinedCheck implements Check {
     @Override
     public List<Finding> run(ReviewInput input) {
         // Each phrase with its counted uses in reading order: files in name order, then position.
-        Map<String, List<CountedUse>> uses = new LinkedHashMap<>();
+        Map<String, List<CountedUse>> countedByPhrase = new LinkedHashMap<>();
         for (SourceFile file : input.agreement().files()) {
             for (Phrase phrase : Phrases.cut(file.text())) {
                 if (counts(input, file, phrase)) {
-                    List<CountedUse> counted = uses.computeIfAbsent(phrase.text(), text -> new ArrayList<>());
-                    counted.add(new CountedUse(file.name(), phrase));
+                    countedByPhrase.computeIfAbsent(phrase.text(), text -> new ArrayList<>())
+                            .add(new CountedUse(file.name(), phrase));
                 }
             }
         }
+        // Defined terms read by the word rule of step 1, so "Seller's Knowledge" is compared as "Seller Knowledge".
+        List<String> defined = new ArrayList<>();
+        for (Definition definition : input.definitions()) {
+            defined.add(definition.term().replaceAll("'s?(?= |$)", ""));
+        }
         List<Finding> findings = new ArrayList<>();
-        for (List<CountedUse> counted : uses.values()) {
+        for (List<CountedUse> counted : countedByPhrase.values()) {
             Phrase first = counted.get(0).phrase();
-            boolean defined = input.definitions().stream()
-                    .anyMatch(definition -> definition.term().equals(first.text()));
-            if (counted.size() >= 2 && !defined && !StopList.contains(first.words())) {
+            if (counted.size() >= 2 && !isDefined(first.text(), defined) && !StopList.contains(first.words())) {
                 findings.add(input.finding(IssueCode.UNDEFINED, Severity.WARN, counted.get(0).file(), first.start(),
                         first.end(), first.text(), counted.size() + " counted uses and no definition"));
             }
@@ -45,16 +53,39 @@ public final class UndefinedCheck implements Check {
         return findings;
     }
 
+    /** True when the phrase is a defined term, or each of its parts between linking words is one. */
+    private static boolean isDefined(String phrase, List<String> defined) {
+        if (defined.contains(phrase)) {
+            return true;
+        }
+        for (String part : LINKED.split(phrase)) {
+            if (!defined.contains(part)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
-     * Step 5: a use counts unless it is in the signature table, its first word starts a sentence, it is on a heading
-     * line, or it lies inside a definition (a quoted term, or a field's own heading or label name).
+     * Step 5: a use counts unless it lies inside a definition, it is in the signature table, its first word starts
+     * a sentence, or it is on a heading line.
      */
     private static boolean counts(ReviewInput input, SourceFile file, Phrase phrase) {
         String text = file.text();
-        int start = phrase.start();
-        boolean inDefinition = input.definitions().stream().anyMatch(definition -> definition.file().equals(file.name())
-                && start >= definition.offset() && phrase.end() <= definition.offset() + definition.term().length());
-        return !inDefinition && !CoverPage.inSignatureTable(file, start) && !Sentences.startsSentence(text, start)
-                && !Sentences.onHeadingLine(text, start);
+        return !insideDefinition(input, file, phrase)
+                && !CoverPage.inSignatureTable(file, phrase.start())
+                && !Sentences.startsSentence(text, phrase.lineStart(), phrase.start())
+                && !Sentences.headingAt(text, phrase.lineStart());
+    }
+
+    /** True when the phrase lies within a definition's term in its file: a quoted term, or a field's own name. */
+    private static boolean insideDefinition(ReviewInput input, SourceFile file, Phrase phrase) {
+        for (Definition definition : input.definitions()) {
+            int end = definition.offset() + definition.term().length();
+            if (definition.file().equals(file.name()) && phrase.start() >= definition.offset() && phrase.end() <= end) {
+                return true;
+            }
+        }
+        return false;
     }
 }

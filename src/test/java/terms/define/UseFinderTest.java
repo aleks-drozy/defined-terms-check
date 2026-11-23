@@ -18,7 +18,7 @@ class UseFinderTest {
     void aUseIsMatchedIgnoringCaseAsAWholeWordWithTheSameSpacing() {
         Agreement agreement = agreement("terms.md", "The Receiving Party (\"Receiving Party\") tells the receiving "
                 + "party and the RECEIVING PARTY's team, not Receiving Parties, Receiving  Party, xReceiving Party "
-                + "or Receiving Party2.");
+                + "or Receiving Party2, nor non-receiving party.");
         List<Use> uses = uses(agreement);
         assertEquals(List.of("Receiving Party", "receiving party", "RECEIVING PARTY"), written(agreement, uses));
         assertEquals(List.of(true, false, false), uses.stream().map(Use::exactCase).toList());

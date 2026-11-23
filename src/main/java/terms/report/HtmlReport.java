@@ -38,8 +38,10 @@ public final class HtmlReport {
         StringBuilder sb = new StringBuilder("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
         sb.append("<title>Defined terms review: ").append(name).append("</title>\n")
                 .append("<style>pre{white-space:pre-wrap}</style>\n</head>\n<body>\n<h1>Defined terms review: ")
-                .append(name).append("</h1>\n<p>Not legal advice. Hover over a highlight for its code, severity and")
-                .append(" detail. The list of issues is below the drafts.</p>\n");
+                .append(name).append("</h1>\n<p>Not legal advice. Not an Irish precedent: the sample agreement is a")
+                .append(" US-style mutual NDA. Reads Markdown and plain text only; Word files are the first next")
+                .append(" step.</p>\n<p>Hover over a highlight for its code, severity and detail. The list of issues")
+                .append(" is below the drafts.</p>\n");
         for (SourceFile file : review.agreement().files()) {
             // A browser drops one line feed straight after <pre>, so one is written there to keep the file's own.
             sb.append("<h2>").append(escape(file.name())).append("</h2>\n<pre>\n");
@@ -64,6 +66,7 @@ public final class HtmlReport {
      * adjacent pieces, and the page stays well-formed. A finding with no length gets an empty mark at its offset.
      */
     private static void highlight(SourceFile file, List<Finding> findings, StringBuilder sb) {
+        // Each Integer here is a 0-based index into findings; finding i has the anchor f(i + 1).
         List<Integer> mine = new ArrayList<>();
         TreeSet<Integer> cuts = new TreeSet<>(List.of(0, file.raw().length()));
         for (int i = 0; i < findings.size(); i++) {
@@ -87,10 +90,7 @@ public final class HtmlReport {
                     empty.append(openTag(i, f, at)).append("</mark>");
                 }
             }
-            int keep = 0;
-            while (keep < Math.min(open.size(), covering.size()) && open.get(keep).equals(covering.get(keep))) {
-                keep++;
-            }
+            int keep = sharedPrefix(open, covering);
             sb.append("</mark>".repeat(open.size() - keep)).append(empty);
             for (int i : covering.subList(keep, covering.size())) {
                 sb.append(openTag(i, findings.get(i), at));
@@ -99,6 +99,15 @@ public final class HtmlReport {
             Integer next = cuts.higher(at);
             sb.append(escape(file.raw().substring(at, next == null ? at : next)));
         }
+    }
+
+    /** How many of the open marks, from the outermost, also cover the next piece, so they can stay open. */
+    private static int sharedPrefix(List<Integer> open, List<Integer> covering) {
+        int keep = 0;
+        while (keep < Math.min(open.size(), covering.size()) && open.get(keep).equals(covering.get(keep))) {
+            keep++;
+        }
+        return keep;
     }
 
     /** The opening tag of a piece of finding i. The first piece starts at the finding's offset and carries its id. */

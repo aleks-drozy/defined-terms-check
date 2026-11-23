@@ -21,16 +21,6 @@ public enum IssueCode {
         this.firesWhen = firesWhen;
     }
 
-    /** The severity as the user guide states it, for example "WARN (possible)". */
-    public String severityLabel() {
-        return severityLabel;
-    }
-
-    /** One line saying when the code fires. */
-    public String firesWhen() {
-        return firesWhen;
-    }
-
     /** The codes table. It equals the block between codes:start and codes:end in USER_GUIDE.md. */
     public static String block() {
         StringBuilder sb = new StringBuilder();

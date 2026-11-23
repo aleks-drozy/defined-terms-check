@@ -44,6 +44,18 @@ class UndefinedPhraseTest {
                 texts("Return of Confidential Information to the Disclosing Party"));
         assertEquals(List.of("One Two Three Four Five"), texts("One Two Three Four Five, One Two Three Four Five Six"));
         assertEquals(List.of(), texts("a Party"));
+        // The finding needs the split: unsplit, the six-word run would be dropped and nothing would fire.
+        assertEquals(List.of("UNDEFINED|terms.md|top|Confidential Information",
+                "UNDEFINED|terms.md|top|Disclosing Party"), keys("files of the Confidential Information of the "
+                + "Disclosing Party go back, as does other Confidential Information of the Disclosing Party.\n"));
+    }
+
+    @Test
+    void aDefinedTermWithAPossessiveAndDefinedTermsJoinedByALinkingWordCountAsDefined() {
+        assertEquals(List.of(), keys("its knowledge (\"Seller's Knowledge\"). It is Seller's Knowledge, not Seller's "
+                + "Knowledge.\n"));
+        assertEquals(List.of(), keys("one (\"Disclosing Party\"), other (\"Receiving Party\"). Notices to the "
+                + "Disclosing Party and Receiving Party, costs to the Disclosing Party and Receiving Party.\n"));
     }
 
     @Test

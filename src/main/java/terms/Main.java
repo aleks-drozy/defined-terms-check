@@ -19,6 +19,7 @@ public final class Main {
 
     static final String HEADER = "DEFINED TERMS CHECK | offline | Not legal advice | Not an Irish precedent"
             + " | recognised definition patterns: see USER_GUIDE.md";
+    static final String WORD_GAP = "Reads Markdown and plain text only; Word files are the first next step.";
     static final String USAGE = "usage: [demo] | review <folder> [--html <folder>] | sample edited|clean | codes"
             + " | counts";
     static final String EDITED_PAGE = "report/edited/review.html";
@@ -63,11 +64,11 @@ public final class Main {
             out.print(command + ": " + e.getMessage() + "\n");
             return 2;
         }
-        if (command.equals("codes")) {
+        if (command.equals("codes") && args.length == 1) {
             out.print(IssueCode.block());
             return 0;
         }
-        if (command.equals("counts")) {
+        if (command.equals("counts") && args.length == 1) {
             return counts(out);
         }
         out.print(USAGE + "\n");
@@ -76,7 +77,7 @@ public final class Main {
 
     /** The header, both sample reviews, then the paths of their HTML reviews. It exits 0 whatever it finds. */
     private static int demo(PrintStream out) {
-        out.print(HEADER + "\n");
+        out.print(HEADER + "\n" + WORD_GAP + "\n");
         review(Path.of(SampleOutput.EDITED), Path.of(EDITED_PAGE), out);
         out.print("\n");
         review(Path.of(SampleOutput.CLEAN), Path.of(CLEAN_PAGE), out);

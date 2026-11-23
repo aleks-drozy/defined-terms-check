@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import terms.check.Checker;
 import terms.check.Review;
 import terms.define.Definition;
+import terms.define.Use;
 import terms.read.Agreement;
 import terms.read.DraftReader;
 import terms.read.Normaliser;
@@ -42,7 +43,7 @@ class MetamorphicTest {
     /** Words in neither draft, none a month or day name or a stop-list first word. */
     private static final List<String> FRESH = List.of("Zorvex", "Quillon", "Brantor", "Velmora", "Kestrin", "Dravon");
     private static final Agreement READ = DraftReader.read(Path.of(SampleOutput.CLEAN));
-    private static final Map<String, String> CLEAN = new TreeMap<>(READ.files().stream()
+    private static final Map<String, String> CLEAN_RAW = new TreeMap<>(READ.files().stream()
             .collect(Collectors.toMap(SourceFile::name, SourceFile::raw)));
     private static final Review BASE = Checker.review(READ);
     /** The filled cover page values M5 blanks: each field and its line as written in the clean control. */
@@ -53,14 +54,14 @@ class MetamorphicTest {
 
     @Test
     void m1RenamingAMultiWordDefinedTermEverywhereChangesNothingButItsName() {
-        CLEAN.values().forEach(raw -> FRESH.forEach(word -> assertFalse(raw.contains(word), word)));
+        CLEAN_RAW.values().forEach(raw -> FRESH.forEach(word -> assertFalse(raw.contains(word), word)));
         List<String> terms = BASE.definitions().stream().map(Definition::term).filter(term -> term.contains(" "))
                 .distinct().toList();
         relation("M1 rename a multi-word defined term everywhere", 1, terms.size(), random -> {
             String term = terms.get(random.nextInt(terms.size()));
             UnaryOperator<String> rename = renamer(term, shuffled(random));
             Map<String, String> edited = new TreeMap<>();
-            CLEAN.forEach((name, raw) -> edited.put(name, rename.apply(raw)));
+            CLEAN_RAW.forEach((name, raw) -> edited.put(name, rename.apply(raw)));
             assertEquals(ids(BASE).stream().map(rename).toList(), ids(review(edited)), "M1 rename " + term);
             return term;
         });
@@ -68,10 +69,7 @@ class MetamorphicTest {
 
     @Test
     void m2DeletingTheParenthesesThatDefineATermUsedTwiceAddsOneUndefinedAndRemovesOnlyFindingsAboutIt() {
-        List<Definition> targets = BASE.definitions().stream().filter(definition -> definition.term().contains(" ")
-                && definition.pattern() == terms.define.Pattern.PARENTHETICAL && BASE.definitions().stream()
-                .filter(other -> other.term().equals(definition.term())).count() == 1 && BASE.uses().stream()
-                .filter(use -> use.term().equals(definition.term()) && use.exactCase()).count() >= 2).toList();
+        List<Definition> targets = BASE.definitions().stream().filter(MetamorphicTest::m2Target).toList();
         relation("M2 delete the parentheses that define a term used twice", 2, targets.size(), random -> {
             Definition target = targets.get(random.nextInt(targets.size()));
             SourceFile file = READ.files().stream().filter(f -> f.name().equals(target.file())).findFirst().get();
@@ -90,10 +88,24 @@ class MetamorphicTest {
         });
     }
 
+    /** An M2 target: a multi-word term with exactly one definition, a parenthetical one, and two or more exact uses. */
+    private static boolean m2Target(Definition definition) {
+        int definitions = 0;
+        for (Definition other : BASE.definitions()) {
+            definitions += other.term().equals(definition.term()) ? 1 : 0;
+        }
+        int exactUses = 0;
+        for (Use use : BASE.uses()) {
+            exactUses += use.term().equals(definition.term()) && use.exactCase() ? 1 : 0;
+        }
+        return definition.term().contains(" ") && definition.pattern() == terms.define.Pattern.PARENTHETICAL
+                && definitions == 1 && exactUses >= 2;
+    }
+
     @Test
     void m3AddingADefinitionOfAFreshTermThatIsNeverUsedAddsExactlyOneUnused() {
         List<String> forms = List.of(" A party may name a delegate (\"**%s**\").", " \"%s\" means a party's delegate.");
-        String raw = CLEAN.get(TERMS);
+        String raw = CLEAN_RAW.get(TERMS);
         List<Integer> ends = new ArrayList<>();
         for (int number = 1; raw.contains("\n" + number + ". "); number++) {
             ends.add(raw.indexOf('\n', raw.indexOf("\n" + number + ". ") + 1));
@@ -115,7 +127,7 @@ class MetamorphicTest {
     void m5BlankingAFilledCoverPageValueWithAPlaceholderAddsExactlyOneBlank() {
         List<String> placeholders = List.of("[date]", "[fill in]", "[to be agreed]", "[insert value]");
         List<String> fields = new ArrayList<>(VALUES.keySet());
-        String raw = CLEAN.get(COVER);
+        String raw = CLEAN_RAW.get(COVER);
         relation("M5 blank a filled cover page value", 5, fields.size(), random -> {
             String field = fields.get(random.nextInt(fields.size()));
             String placeholder = placeholders.get(random.nextInt(placeholders.size()));
@@ -148,7 +160,7 @@ class MetamorphicTest {
 
     /** The findings added (+) and removed (-) when one file of the clean control is replaced. */
     private static List<String> delta(String name, String raw) {
-        Map<String, String> edited = new TreeMap<>(CLEAN);
+        Map<String, String> edited = new TreeMap<>(CLEAN_RAW);
         edited.put(name, raw);
         return OracleCaseTest.delta(ids(BASE), ids(review(edited)));
     }

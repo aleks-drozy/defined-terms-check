@@ -35,6 +35,13 @@ class HighlightOffsetTest {
             Review review = Checker.review(DraftReader.read(Path.of(folder)));
             assertTrue(review.findings().size() > 5, folder);
             assertHighlightsMatch(review);
+            // The highlighted text, normalised, is the subject the report names (an option group names its field).
+            for (Finding f : review.findings()) {
+                String raw = review.agreement().files().stream().filter(file -> file.name().equals(f.file()))
+                        .findFirst().orElseThrow().raw();
+                String shown = Normaliser.normalise(raw.substring(f.offset(), f.offset() + f.length())).text();
+                assertTrue(f.detail().contains("boxes ticked") || shown.equals(f.subject()), f.key() + ": " + shown);
+            }
         }
     }
 

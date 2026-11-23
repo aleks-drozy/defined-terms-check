@@ -75,7 +75,9 @@ public final class UseFinder {
         int line = 1;
         int i = 0;
         while (i < text.length()) {
-            String term = skipped[i] || letterOrDigit(text, i - 1) ? null : longestAt(text, i, terms, skipped);
+            // A hyphen before the match makes it part of a longer word, as in non-confidential information.
+            boolean inWord = letterOrDigit(text, i - 1) || i > 0 && text.charAt(i - 1) == '-';
+            String term = skipped[i] || inWord ? null : longestAt(text, i, terms, skipped);
             if (term != null) {
                 uses.add(new Use(term, file.name(), i, term.length(), line, text.startsWith(term, i), false));
                 i += term.length();
@@ -96,8 +98,11 @@ public final class UseFinder {
     private static String longestAt(String text, int i, List<String> terms, boolean[] skipped) {
         String best = null;
         for (String term : terms) {
-            boolean longest = best == null || term.length() == best.length();
-            if (longest && writtenAt(text, i, term, skipped) && (best == null || text.startsWith(term, i))) {
+            if (best != null && term.length() < best.length()) {
+                break;
+            }
+            // The first match is the longest; another of the same length wins only when written with its capitals.
+            if (writtenAt(text, i, term, skipped) && (best == null || text.startsWith(term, i))) {
                 best = term;
             }
         }

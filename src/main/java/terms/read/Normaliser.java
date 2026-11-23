@@ -3,10 +3,16 @@ package terms.read;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** Normalises a draft in memory as USER_GUIDE.md "What it reads" says, keeping a map back to the raw text. */
 public final class Normaliser {
 
+    /** A byte order mark, which some Windows editors write at the start of a UTF-8 file. */
+    private static final char BOM = 0xFEFF;
+    /** An HTML tag: < or </, a known lower-case tag name, then a space, / or >. Other angle-bracket text is kept. */
+    private static final Pattern TAG = Pattern.compile("</?(?:a|b|br|code|div|em|h[1-6]|hr|i|img|label|li|ol|p|pre"
+            + "|s|script|small|span|strong|style|sub|sup|table|tbody|td|th|thead|tr|u|ul)[ />]");
     private static final String LINK_OPEN = "<span class=\"coverpage_link\">";
     private static final String LABEL_OPEN = "<label>";
     private static final String LABEL_CLOSE = "</label>";
@@ -40,6 +46,8 @@ public final class Normaliser {
                     linkStart = -1;
                 }
                 i = tagEnd;
+            } else if (i == 0 && raw.charAt(0) == BOM) {
+                i++;
             } else if (raw.startsWith("**", i)) {
                 i += 2;
             } else {
@@ -50,7 +58,8 @@ public final class Normaliser {
         }
         offsets[text.length()] = raw.length();
         int[] rawOffset = Arrays.copyOf(offsets, text.length() + 1);
-        return new SourceFile(name, name.startsWith("cover-page"), raw, text.toString(), rawOffset, List.copyOf(links));
+        boolean cover = name.regionMatches(true, 0, "cover-page", 0, "cover-page".length());
+        return new SourceFile(name, cover, raw, text.toString(), rawOffset, List.copyOf(links));
     }
 
     /** The position after a label and its text, when a label opens at i and closes on the same line; else -1. */
@@ -59,10 +68,9 @@ public final class Normaliser {
         return close < 0 ? -1 : close + LABEL_CLOSE.length();
     }
 
-    /** The position after a tag at i: a less-than sign, a letter or slash, up to the next > on the line; else -1. */
+    /** The position after an HTML tag at i, up to the next > on the line; else -1. */
     private static int tagEnd(String raw, int i) {
-        char next = i + 1 < raw.length() ? raw.charAt(i + 1) : ' ';
-        boolean opens = raw.charAt(i) == '<' && (Character.isLetter(next) || next == '/');
+        boolean opens = raw.charAt(i) == '<' && TAG.matcher(raw).region(i, raw.length()).lookingAt();
         int close = opens ? raw.indexOf('>', i, lineEnd(raw, i)) : -1;
         return close < 0 ? -1 : close + 1;
     }

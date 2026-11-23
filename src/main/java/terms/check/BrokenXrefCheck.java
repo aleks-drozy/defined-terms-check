@@ -14,9 +14,15 @@ import terms.structure.CoverPage;
  */
 public final class BrokenXrefCheck implements Check {
 
-    /** Group 1 is the clause number, N or N.N; group 2 is the sub-clause letter, or null. */
-    private static final Pattern REFERENCE = Pattern.compile(
-            "\\b(?:Section|Clause|Paragraph) (\\d{1,9}(?:\\.\\d{1,9})?)(?:\\(([a-z])\\))?");
+    /**
+     * Group 1 is the clause number, N or N.N; group 2 is the sub-clause letter, or null. The number is never read
+     * short, so Section 2.1.3 is no reference. Not read: a reference after U.S.C. or C.F.R., or followed by "of" and
+     * a statute (an Act, Code, Regulation or Directive) or a Schedule or Annex, which point at other documents.
+     */
+    private static final Pattern REFERENCE = Pattern.compile("(?<!U\\.S\\.C\\. |C\\.F\\.R\\. )"
+            + "\\b(?:Section|Clause|Paragraph) (\\d{1,9}+(?:\\.\\d{1,9}+)?+)(?!\\.?\\d)(?:\\(([a-z])\\))?+"
+            + "(?! of (?:the )?(?:\\p{Lu}[\\p{L}'-]{0,30} ){0,6}(?:Act|Code|Regulations?|Directive)\\b"
+            + "| of (?:Schedule|Annex)\\b)");
 
     @Override
     public List<Finding> run(ReviewInput input) {
@@ -41,7 +47,7 @@ public final class BrokenXrefCheck implements Check {
         if (input.clauses().exists(number, null)) {
             return "clause " + number + " has no sub-clause (" + letter + ")";
         } else if (clauses.isEmpty()) {
-            return "no clause " + number + "; the agreement has no numbered clauses";
+            return "no clause " + number + "; no numbered clause was recognised (see Clauses in USER_GUIDE.md)";
         }
         return "no clause " + number + "; the agreement has clauses " + clauses.get(0).number() + " to "
                 + clauses.get(clauses.size() - 1).number();

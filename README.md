@@ -55,7 +55,7 @@ Law Society of Ireland guidance (December 2025, item 3): asking an LLM to "verif
 
 What this shows:
 
-- testing a legal tool on an edited draft and an unedited control draft
+- testing a legal tool on an edited draft and a clean control draft
 - a working prototype that runs offline from one command
 - a user guide for the people who read its output
 - an exit code a document workflow can stop on
@@ -76,13 +76,14 @@ Other systems: `./demo.sh` and `./mvnw -B verify`. Demo needs JDK 22 or newer.
 `review` exits 0 when it finds no ERROR, 1 when it finds at least one, and 2 when the folder cannot be read, so
 a document workflow can stop on it. `USER_GUIDE.md` lists every issue code with an example and what to do.
 
-Demo time: not measured yet. The clean-clone rehearsal records the demo median and a `java Hello.java` baseline
-median in `evidence/timings.txt`, and both figures are copied here from that file.
+Demo time: not measured yet. The clean-clone rehearsal will record the demo median and a `java Hello.java`
+baseline median in `evidence/timings.txt`, and both figures will be copied here from that file.
 
 ## The edited draft
 
-The block at the top is the edited draft's text review. The edited draft is the clean control below with
-deliberate slips added by a separate agent; each edit is a row in `drafts/CHANGES.md`. After `.\demo.cmd`, open
+The block at the top is the edited draft's text review. The edited draft is the clean control below with edits
+added by a separate agent: deliberate slips, look-alikes that must not fire and one edit that removes a
+finding, each a row in `drafts/CHANGES.md`. After `.\demo.cmd`, open
 `report/edited/review.html` to see each finding highlighted in the draft as written.
 
 ## The clean control, as it came out
@@ -126,8 +127,9 @@ What each finding is:
   term the agreement uses.
 - `UNUSED` "Governing Law & Jurisdiction": false positive. The heading groups the `Governing Law` and
   `Jurisdiction` fields, which clause 9 links to; nothing links to the heading itself.
-- `UNUSED` "MNDA Modifications": a real point, and a small one. No clause of the standard terms refers to this
-  field; only the cover page's opening paragraph says that modifications are made on the cover page.
+- `UNUSED` "MNDA Modifications": fires because only body-document links count. No clause of the standard terms
+  links to this field, but it works through the cover page's opening paragraph, so it is a point to review
+  rather than a slip in the published text.
 - `DEFINED_TWICE` "MNDA": a real point to review. The cover page and the standard terms each define the term,
   and the warning asks the reader to check that the two definitions agree.
 - `DEFINED_TWICE` "Cover Page": a real point to review, for the same reason.
@@ -146,9 +148,9 @@ edited draft.
 From `.\demo.cmd counts`:
 
 ```
-Java lines (non-blank, non-comment, src/main plus src/test): 3118 in 75 files (cap 3450)
-Longest line: 120 characters at src/main/java/terms/check/UndefinedCheck.java:55 (limit 120)
-Largest class: 153 lines in src/test/java/terms/MetamorphicTest.java (limit 200)
+Java lines (non-blank, non-comment, src/main plus src/test): 3349 in 75 files (cap 3450)
+Longest line: 120 characters at src/main/java/terms/check/DefinedTwiceCheck.java:30 (limit 120)
+Largest class: 163 lines in src/test/java/terms/MetamorphicTest.java (limit 200)
 ```
 
 ## How it works
@@ -181,7 +183,9 @@ and loads nothing from anywhere.
   the user guide and the clean draft, in a folder without the code. Its working for each line is in
   `oracle/NOTES.md`.
 - `OracleCaseTest` takes the edited draft's findings minus the clean control's and compares them with that file,
-  line for line. On its first run they matched, so neither side changed.
+  line for line. On its first run they matched. The builders read the oracle's delta and notes while writing
+  the checks, and followed the oracle's reading on the points its notes list as gaps, so the match shows
+  agreement rather than a separate check. `DECISIONS.md` names each of those readings.
 - `MetamorphicTest` makes seeded edits to the clean control, each with an exact expected change in the findings.
   M1: rename a multi-word defined term everywhere, and nothing changes but its name. M2: delete the brackets that
   define a term used at least twice, and exactly one `UNDEFINED` is added for it, with only findings about that
@@ -215,7 +219,11 @@ and loads nothing from anywhere.
   phrase, and can flag a name such as "CC BY".
 - One agreement at a time: separate agreements are not read together.
 - No judgement of meaning, adequacy or enforceability.
-- The signature table is not checked.
+- The signature table is not checked; a signature block written as `Label:` lines outside a table is.
+- Hard-wrapped Markdown is read line by line: a `CASE` slip at the start of a wrapped line is not reported, and
+  a quoted term wrapped inside its quotes is not a definition.
+- Blanks without brackets (underscores, `TBD`), clause titles written `Section 1. Definitions`, and references
+  deeper than `N.N` are not read.
 - `KNOWN_GAP` lines: none in `expected/edited.delta.txt` at this commit.
 - Built and run on JDK 26 only. The workflow in `.github/workflows/ci.yml` has not been run.
 

@@ -8,23 +8,34 @@ public final class Sentences {
 
     /** List markers and checkbox marks that hold a letter or digit: "5.", "2.1", "(a)", "[x]". */
     private static final Pattern MARKER = Pattern.compile("\\d{1,4}\\.(?:\\d{1,4}\\.?)?|\\([a-z]\\)|\\[[xX ]\\]");
+    /** "###### " is the longest heading start, so a heading test reads no more of a line than this. */
+    private static final int HEADING_START = 7;
 
     private Sentences() {
     }
 
     /** True when the word starting at wordStart starts a sentence. */
     public static boolean startsSentence(String text, int wordStart) {
-        return afterFullStop(text, wordStart) || firstOnLine(text, wordStart);
+        return startsSentence(text, Lines.start(text, wordStart), wordStart);
+    }
+
+    /** The same, for a caller that already knows where the word's line starts, so a long line is not searched. */
+    public static boolean startsSentence(String text, int lineStart, int wordStart) {
+        return afterSentenceMark(text, wordStart) || firstOnLine(text, lineStart, wordStart);
     }
 
     /** True when the position is on a heading line: one to six # and a space at the start of the line. */
     public static boolean onHeadingLine(String text, int offset) {
-        int start = Lines.start(text, offset);
-        return Lines.headingLevel(text.substring(start, Lines.end(text, start))) > 0;
+        return headingAt(text, Lines.start(text, offset));
     }
 
-    /** The nearest character before the word that is not a space is . ? ! or :, with at least one space between. */
-    private static boolean afterFullStop(String text, int wordStart) {
+    /** True when the line that starts at lineStart is a heading line. Only the start of the line is read. */
+    public static boolean headingAt(String text, int lineStart) {
+        return Lines.headingLevel(text.substring(lineStart, Math.min(text.length(), lineStart + HEADING_START))) > 0;
+    }
+
+    /** The nearest character before the word that is not a space is one of . ? ! :, with at least one space between. */
+    private static boolean afterSentenceMark(String text, int wordStart) {
         int i = wordStart - 1;
         while (i >= 0 && text.charAt(i) == ' ') {
             i--;
@@ -33,8 +44,8 @@ public final class Sentences {
     }
 
     /** No letter or digit comes before the word on its line, apart from those inside markers. */
-    private static boolean firstOnLine(String text, int wordStart) {
-        int i = Lines.start(text, wordStart);
+    private static boolean firstOnLine(String text, int lineStart, int wordStart) {
+        int i = lineStart;
         while (i < wordStart) {
             Matcher marker = MARKER.matcher(text).region(i, wordStart);
             if (marker.lookingAt()) {

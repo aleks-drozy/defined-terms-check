@@ -14,9 +14,9 @@ class CoverPageTest {
     private static final SourceFile COVER = Normaliser.normalise("cover-page.md", "# Agreement\n"
             + "Intro: before the first field\n- [ ] not under a field\n"
             + "### Purpose\n<label>Helper text</label>\n\nTo evaluate a deal.\n| a normal | table |\n"
-            + "### Term\n- [x] One year.\n- [ ] Two years.\n\n- [ ] Forever.\n"
+            + "### Term\n- [x] One year.\n\n- [ ] Two years.\nOr else:\n- [ ] Forever.\n"
             + "### Law & Courts\nGoverning Law: Example State\n- [X] yes\n- [x] no\nJurisdiction:\n\n"
-            + "### Changes\nNone.\n| | PARTY 1 |\n| Name | |\nAfter the table.\n");
+            + "### Changes\nNone.\n| | PARTY 1 |\n| Name | |\nAfter the table.\n## Notes\nAfter the notes.\n");
     private static final String TEXT = COVER.text();
     private static final List<CoverField> FIELDS = CoverPage.fields(COVER);
 
@@ -27,8 +27,16 @@ class CoverPageTest {
         assertEquals(TEXT.indexOf("Purpose"), field("Purpose").offset());
         assertEquals(4, field("Purpose").line());
         assertEquals(TEXT.indexOf("Governing Law:"), field("Governing Law").offset());
-        assertEquals(15, field("Governing Law").line());
+        assertEquals(16, field("Governing Law").line());
         assertTrue(CoverPage.fields(Normaliser.normalise("terms.md", "### Purpose\nText\n")).isEmpty());
+    }
+
+    @Test
+    void aSectionHasLabelFieldsOnlyWhenItsFirstTextIsALabelNamedOtherThanTheHeading() {
+        SourceFile cover = Normaliser.normalise("cover-page.md", "### Party 1\nName: One\n\nAddress: 1 Street\n"
+                + "### Purpose\nPurpose: to evaluate.\nNote: none.\n### Notes\nNone.\nSignature:\nDate:\n");
+        assertEquals(List.of("Party 1", "Name", "Address", "Purpose", "Notes"),
+                CoverPage.fields(cover).stream().map(CoverField::name).toList());
     }
 
     @Test
@@ -41,7 +49,7 @@ class CoverPageTest {
     }
 
     @Test
-    void consecutiveCheckboxLinesFormOneOptionGroupUnderTheNearestField() {
+    void checkboxLinesWithOnlyBlankLinesBetweenFormOneOptionGroupUnderTheNearestField() {
         OptionGroup first = new OptionGroup(2, 1, TEXT.indexOf("- [x] One"));
         OptionGroup second = new OptionGroup(1, 0, TEXT.indexOf("- [ ] Forever"));
         assertEquals(List.of(first, second), field("Term").groups());
@@ -67,6 +75,7 @@ class CoverPageTest {
         assertEquals("Governing Law", where(TEXT.indexOf("Example State")));
         assertEquals("Jurisdiction", where(TEXT.indexOf("Jurisdiction")));
         assertEquals("Changes", where(TEXT.indexOf("After the table")));
+        assertEquals("top", where(TEXT.indexOf("After the notes")));
     }
 
     private static CoverField field(String name) {

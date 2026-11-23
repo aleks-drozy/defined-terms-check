@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import terms.read.Agreement;
 import terms.read.DraftReader;
+import terms.read.Normaliser;
 
 class MissingCoverFieldCheckTest {
 
@@ -20,6 +22,10 @@ class MissingCoverFieldCheckTest {
                 "MISSING_COVER_FIELD|terms.md|cl 2|Notice Address", "MISSING_COVER_FIELD|terms.md|cl 2|"), keys(FOUND));
         assertEquals(Severity.ERROR, FOUND.get(0).severity());
         assertEquals("the cover page has no field named \"Notice Address\"", FOUND.get(1).detail());
+        Agreement noCover = new Agreement("test", List.of(Normaliser.normalise("terms.md",
+                "1. For the <span class=\"coverpage_link\">Purpose</span>.\n")));
+        assertEquals("the agreement has no cover page file (a file name starting cover-page)",
+                Checker.review(noCover).findingsOf(IssueCode.MISSING_COVER_FIELD).get(0).detail());
     }
 
     @Test

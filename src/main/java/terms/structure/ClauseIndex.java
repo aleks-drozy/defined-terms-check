@@ -10,11 +10,15 @@ import terms.read.SourceFile;
 /** The numbered clauses of an agreement's body documents, as USER_GUIDE.md "Clauses" defines them. */
 public final class ClauseIndex {
 
-    /** "5." or "2.1" or "2.1." at the start of a line, then a space or the end of the line. */
-    private static final Pattern CLAUSE_START = Pattern.compile("^(\\d{1,4})\\.(\\d{1,4})?\\.?(?: |$)",
+    /** "5." or "2.1" or "2.1." at the start of a line, after any heading marks, then a space, a tab or the line end. */
+    private static final Pattern CLAUSE_START = Pattern.compile("^(?:#{1,6} )?(\\d{1,4})\\.(\\d{1,4})?\\.?(?:[ \\t]|$)",
             Pattern.MULTILINE);
-    /** One lower-case letter in round brackets, at the start of a line or after a space. */
-    private static final Pattern SUB_LETTER = Pattern.compile("(?:^| )\\(([a-z])\\)", Pattern.MULTILINE);
+    /**
+     * One lower-case letter in round brackets at a line start or after a space or tab, unless the word before it
+     * ends in paragraph, clause or section (any capitals), which names a sub-clause rather than starting one.
+     */
+    private static final Pattern SUB_LETTER = Pattern.compile(
+            "(?:^|(?<!(?i:paragraph|clause|section))[ \\t])\\(([a-z])\\)", Pattern.MULTILINE);
 
     private final List<Clause> clauses;
 

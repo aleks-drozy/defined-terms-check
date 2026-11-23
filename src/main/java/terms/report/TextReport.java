@@ -1,5 +1,6 @@
 package terms.report;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -25,8 +26,10 @@ public final class TextReport {
     /** The review as text: ASCII only, a non-ASCII character written as a Java escape, and line feeds only. */
     public static String format(Review review) {
         String name = review.agreement().name();
+        // Compared as a path, so ./drafts/edited or a full path to it also gets the note.
+        boolean sample = SAMPLES.stream().anyMatch(folder -> Path.of(name).normalize().endsWith(Path.of(folder)));
         StringBuilder sb = new StringBuilder();
-        sb.append("DRAFT ").append(name).append(SAMPLES.contains(name) ? SOURCE : "").append('\n');
+        sb.append("DRAFT ").append(name).append(sample ? SOURCE : "").append('\n');
         termsIndex(review, sb);
         sb.append("FINDINGS\n");
         for (IssueCode code : IssueCode.values()) {
@@ -103,10 +106,12 @@ public final class TextReport {
                 finding.file(), finding.where(), finding.subject(), finding.detail());
     }
 
+    /** Any character but a line feed and printable ASCII becomes a Java escape, so no draft can steer a terminal. */
     private static String ascii(String text) {
         StringBuilder sb = new StringBuilder();
         for (char c : text.toCharArray()) {
-            sb.append(c < 128 ? String.valueOf(c) : String.format(Locale.ROOT, "\\u%04X", (int) c));
+            boolean plain = c == '\n' || c >= 0x20 && c < 0x7F;
+            sb.append(plain ? String.valueOf(c) : String.format(Locale.ROOT, "\\u%04X", (int) c));
         }
         return sb.toString();
     }

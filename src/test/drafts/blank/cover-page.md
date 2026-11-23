@@ -18,6 +18,7 @@ See [the standard terms](terms.md) and fill in [Party name].
 
 ### Notice
 - [x] Email.
+
 - [X] Post.
 
 ### Courts

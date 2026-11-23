@@ -21,14 +21,15 @@ class DraftReaderTest {
     void readsDraftFilesInNameOrderNormalisedWithTheCoverPageMarked() throws IOException {
         write("my-cover-page.md", "M");
         write("b.txt", "B");
+        write("c.MD", "D");
         write("cover-page.md", "C");
         write("a.md", "(the \u201CTerm\u201D)");
         write("notes.docx", "not a draft");
         Files.createDirectories(dir.resolve("sub.md"));
         Agreement agreement = DraftReader.read(dir);
-        assertEquals(List.of("a.md", "b.txt", "cover-page.md", "my-cover-page.md"), names(agreement));
+        assertEquals(List.of("a.md", "b.txt", "c.MD", "cover-page.md", "my-cover-page.md"), names(agreement));
         List<Boolean> coverFlags = agreement.files().stream().map(SourceFile::coverPage).toList();
-        assertEquals(List.of(false, false, true, false), coverFlags);
+        assertEquals(List.of(false, false, false, true, false), coverFlags);
         assertEquals(dir.toString().replace('\\', '/'), agreement.name());
         assertEquals("(the \u201CTerm\u201D)", agreement.files().get(0).raw());
         assertEquals("(the \"Term\")", agreement.files().get(0).text());

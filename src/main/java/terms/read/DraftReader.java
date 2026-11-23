@@ -9,9 +9,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
-/** Reads one agreement: the .md and .txt files of one folder, in name order, decoded as strict UTF-8. */
+/** Reads one agreement: the .md and .txt files of one folder (any capitals), in name order, as strict UTF-8. */
 public final class DraftReader {
 
     private DraftReader() {
@@ -44,7 +45,8 @@ public final class DraftReader {
         try (Stream<Path> listing = Files.list(folder)) {
             for (Path path : listing.toList()) {
                 String name = path.getFileName().toString();
-                if (Files.isRegularFile(path) && (name.endsWith(".md") || name.endsWith(".txt"))) {
+                String lower = name.toLowerCase(Locale.ROOT);
+                if (Files.isRegularFile(path) && (lower.endsWith(".md") || lower.endsWith(".txt"))) {
                     names.add(name);
                 }
             }

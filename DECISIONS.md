@@ -1,7 +1,8 @@
 # Decisions: defined-terms-check
 
 Non-obvious calls made while building this repo, with the date. Written by the AI agents that built it.
-Sections are added as the build goes on. Every figure here comes from a command run in this repo.
+Sections are added as the build goes on. Every figure here comes from a command, and each entry says where it
+ran (this repo unless the entry names a scratch folder).
 
 ## Build and toolchain log
 
@@ -667,7 +668,187 @@ Sections are added as the build goes on. Every figure here comes from a command 
   here, 38 lines over its ceiling, and the manager decides. The figure is 90 percent of the hard cap, with 332 lines
   left under it.
 
+## Review findings 2026-11-23
+
+Fixer step (plan step 8). The code, honesty and adversarial reviews gave 45 findings (11 major, 34 minor, no
+blocker). Each is listed below in the reviewers' order, R1 to R45, with what was done. Behaviour fixes carry a
+regression test where a test can show the change.
+
+Checks made for every fix, in this repo and in `C:\scratch\dtc-fix\` (scratch, nothing committed from it):
+
+- Both sample reviews (`review drafts/edited` and `review drafts/clean-control`) were saved before the first
+  change and again after the last; `diff` printed nothing. So no finding on either sample draft changed:
+  `expected/clean-control.report.txt` and `expected/edited.delta.txt` are untouched, and the guide changes
+  below alter no finding the oracle step relied on.
+- Each reviewer's probe draft was rebuilt in `C:\scratch\dtc-fix\probes\` and run through the fixed checker;
+  each gave the result the fix names below.
+- `.\mvnw.cmd -B verify`: BUILD SUCCESS, 112 tests, 0 failures, 0 errors, 1 skipped (`UsedBeforeDefinedTest`).
+  `OracleCaseTest` passes, and `MetamorphicTest` printed the same four lines as before.
+- Size: `java src/main/java/terms/Main.java counts` printed `3349 in 75 files (cap 3450)`, against 3118 before
+  this step, so the fixes added 231 lines and 101 are left under the hard cap. No cut was needed.
+- Test expectations that changed because the behaviour changed by design, none weakened: `BlankCheckTest` (an
+  `[x]` in running text is now a blank, and the Notice group in its draft is now a loose list),
+  `DefinedTwiceCheckTest` (`CUSTOMER` is now a repeat of `Customer`), `CoverPageTest` (the Term group has a blank
+  line inside it and a text line after it, which moved the `Governing Law` line from 15 to 16), `CaseCheckTest`
+  (its draft's `(a) confidential information` became `(a) confidential Information`, the sentence-start
+  look-alike under the new rule, and `Confidential information is returned` now fires; a link in other
+  capitals was added as a look-alike), `MainTest` (the demo header has a second line).
+
+Code review:
+
+- R1 (major, `Normaliser`): a UTF-8 byte order mark stayed as the first character. Fixed: it is dropped at raw
+  position 0, so text position 0 maps to raw position 1. Tests: `NormaliserTest` and `BrokenXrefCheckTest`, both
+  building the mark from `(char) 0xFEFF` so the source stays ASCII. Guide: "What it reads".
+- R2 (minor, `BrokenXrefCheck`): `Section 2.1.3` was read as `Section 2.1`. Fixed: possessive number groups and a
+  lookahead, so a number deeper than `N.N` is not read at all. Test: `Section 3.4.5` gives no finding although
+  clause 3.4 does not exist. Guide ("Not references") and README limits say so.
+- R3 (minor, `Where`): text after a heading of another level still named the last field. Fixed: it is `top`
+  until the next field heading. Test in `CoverPageTest`; one sentence added to the guide's "Where each finding
+  points".
+- R4 (minor, `CaseCheck`): one link in other capitals gave both `CASE` and `MISSING_COVER_FIELD`. Fixed: `CASE`
+  skips link uses. Look-alike in `CaseCheckTest`; guide `CASE` section. Not settled here: whether such a link
+  counts as a use for `UNUSED` (it does today, while `MISSING_COVER_FIELD` says it names no field). Left for the
+  manager to settle in the guide; no sample finding depends on it.
+- R5 (minor, `CaseCheckTest`): normalised and raw offsets were compared. Fixed: the use's offset goes through
+  `rawOffset` first; the draft now has a link before the look-alikes, so the mapping matters.
+- R6 (minor, `UnusedCheckTest`): the test could not fail alone. Fixed: it asserts each of the three terms is
+  defined and has the use its name claims (exact, link in other capitals, body document).
+- R7 (minor, `UndefinedPhraseTest`): the six-word split was checked only on `Phrases.cut`. Fixed: the spec's
+  example used twice mid-sentence gives exactly the two `UNDEFINED` findings.
+- R8 (minor, `HighlightOffsetTest`): fixed: for every finding on both drafts but option groups, the normalised
+  highlighted raw text equals the subject.
+- R9 (minor, `IssueCode`): the two unused accessors were deleted; `block()` reads the fields.
+- R10 (minor, `Sentences`): `afterFullStop` renamed `afterSentenceMark`, its comment lists `. ? ! :`.
+- R11 (minor, `UndefinedCheck`): the map is `countedByPhrase`, and the definition test is a plain loop in
+  `insideDefinition`; the 120-character line is gone.
+- R12 (minor, plainness): `HtmlReport.sharedPrefix` extracted with a comment on the 0-based indexes;
+  `CoverPage` picks the option target with a plain `if`; `UseFinder.longestAt` stops at the first shorter term
+  and states the tie-break in its own comment and condition.
+- R13 (minor, `MetamorphicTest`): `m2Target` extracted with two counting loops; the raw map is `CLEAN_RAW`.
+- R14 (minor, `Main`): `codes` and `counts` take no extra argument (usage and exit 2 otherwise; `MainTest`).
+  Declined: moving the usage and read-error lines to standard error. It is optional in the finding and would
+  change the one-stream helper every command line test shares; the exit code already separates them.
+- R15 (minor, `TextReport`): the source note is chosen by comparing paths, so `./drafts/edited` and a full path
+  to it get it (`MainTest`). A user folder whose path ends in `drafts/edited` still gets it, as before.
+
+Honesty review:
+
+- R16 (major, README): the oracle match was presented as a separate check. Fixed: the README bullet now says the
+  builders read the oracle's delta and notes and followed its gap readings, so the match shows agreement. The
+  disagreement log below names each reading. The commit that first claimed the match is not amended.
+- R17 (major, demo header and HTML): the Word line was missing from the demo header, and the HTML page had only
+  "Not legal advice". Fixed: the demo prints a second header line, `Reads Markdown and plain text only; Word
+  files are the first next step.`, and the page has a paragraph with all three lines under its heading
+  (`MainTest`, `HtmlSafetyTest`). The gap came from the spec: line 17 asks for the three lines in the demo
+  header, while section 10 gives a one-line header shape without the Word line. The section 10 line is kept
+  as it is and the Word line follows it.
+- R18 (minor, README): "an unedited control draft" became "a clean control draft".
+- R19 (minor, README): the edited draft is now described as slips, look-alikes that must not fire and one edit
+  that removes a finding.
+- R20 (minor, README): the clean-control `UNUSED` for `MNDA Modifications` is now "a point to review rather
+  than a slip in the published text", with the reason.
+- R21 (minor, README): the timing sentence is now in the future tense; nothing has been measured.
+- R22 (minor, guide): "exactly" was dropped from the guide's first line, which now points to this file for the
+  finer readings, and the oracle's gap 1, 4 and 5 readings were added to the guide (logged below as "guide
+  clarified").
+- R23 (minor, guide): exit code 3 is now said to come through `demo.cmd` or `demo.sh` only.
+- R24 (minor, this file): its second line now says each entry names where it ran.
+- R25 (minor, git history): every commit's author field holds the name and address in this machine's git
+  config, with the AI agent as co-author. It comes from the config and is not a claim of authorship. History
+  was not rewritten; this is an item for Alex to decide before any push.
+- R26 (minor, `pom.xml`): the `<name>` element still holds the display name of the repo the skeleton came from.
+  Not changed here: S1 and S2 leave it to the manager and Alex, and the fixer is neither. Listed for Alex
+  before any push.
+
+Adversarial review:
+
+- R27 (major, `BlankCheck`): `[x]`, `[X]` and `[ ]` were exempt anywhere. Fixed: only as the mark of an option
+  line (`- ` at the start of the line, then the box). Test: the blank test draft's `[x]` in a value and in body
+  text now fire. Guide `BLANK` rule 1. Neither sample draft has a box off an option line.
+- R28 (major, `CoverPage`): a blank line ended an option group, so a loose list was misread both ways. Fixed: a
+  blank line is passed over; text, a `Label:` line or a heading ends the group. `BlankCheck.groupEnd` now skips
+  blank lines when it finds the group's last checkbox line. Tests: `CoverPageTest` (a group with a blank line
+  inside) and `BlankCheckTest` (a loose group with two ticked now fires, its highlight covering both lines).
+  Guide "Option groups".
+- R29 (major, `Normaliser`): the same as R1. Fixed there.
+- R30 (major, `ClauseIndex`): fixed in part. A clause number may follow heading marks (`## 1. Definitions`) and
+  be followed by a tab; a sub-clause letter may follow a tab. Test in `ClauseIndexTest`. Not done, and listed
+  under the guide's "What it cannot see" and the README limits: a title written `Section 1. Definitions` starts
+  no clause, because the same rule would make a wrapped line starting `Section 2.1 of` a clause. When no clause
+  is recognised the detail now says so and points to the guide's "Clauses"; each reference is still one ERROR.
+- R31 (major, `BrokenXrefCheck`): references to statutes were checked against the agreement. Fixed: a
+  reference straight after `U.S.C.` or `C.F.R.`, or followed by `of` and a statute (capitalised words ending in
+  Act, Code, Regulation, Regulations or Directive) or by `of Schedule` or `of Annex`, is not read.
+  `Section 4 of this agreement` still fires. Test in `BrokenXrefCheckTest`; guide "Not references".
+- R32 (major, `CoverPage`): any `Label:` line in a section was a field. Fixed: a section has label fields only
+  when its first line of text is one, and a label named as its heading is not one. `DefinedTwiceCheck` treats
+  two labels under different headings as different fields. Tests: `CoverPageTest` (party blocks, `Purpose:`
+  under `### Purpose`, `Note:` and signature lines after text) and `DefinedTwiceCheckTest` (Party 1 and Party 2
+  `Name:`). The guide now says a signature block written as `Label:` lines in a section of its own is checked.
+  The party block still gives `UNUSED` warnings for fields no body document links to.
+- R33 (major, `DefinedTwiceCheck`): terms were compared with the same capitals. Fixed: ignoring capitals, with
+  "with other capitals" in the detail when they differ. Test in `DefinedTwiceCheckTest`; guide `DEFINED_TWICE`.
+- R34 (major, hard-wrapped Markdown): documented, not changed in code. Added to the README limits and the
+  guide's "What it cannot see". The suggested change to sentence starts was declined: it would change step 5's
+  rule, which the oracle worked from, for every draft, and a definition wrapped inside its quotes would still
+  not be read.
+- R35 (major, `Normaliser`): any `<` and a letter up to `>` was removed as a tag. Fixed: only a known lower-case
+  HTML tag name is removed, and other angle-bracket text is kept and is a `BLANK` (web and mail addresses and
+  comments excepted), so `<Party A Name>` fires and `<<Insert purpose>>` gives `<Insert purpose>`. Tests in
+  `NormaliserTest` and `BlankCheckTest`; guide "What it reads" and `BLANK`. The script tag in `HtmlSafetyTest`
+  is on the list, so that test reads as before.
+- R36 (minor, guide): blanks without brackets (underscores, `TBD`) are now listed under the guide's limits and
+  the README's. No rule was added.
+- R37 (minor, `UseFinder`): a hyphen before a term made a use. Fixed (`UseFinderTest` text gains
+  `non-receiving party`, which is not a use); guide "Uses". No defined term in either sample follows a hyphen.
+- R38 (minor, `CaseCheck`): a sentence start forgave every capital. Fixed: only the first letter may differ
+  there. Test in `CaseCheckTest`; guide `CASE`. The golden file did not change (both sample reviews compared).
+- R39 (minor, `ClauseIndex`): `paragraph (d)` made a sub-clause. Fixed: not after a word ending in
+  `paragraph`, `clause` or `section`, in any capitals (`ClauseIndexTest`); guide "Clauses". The clean control's
+  `subsection (b)` sits in clause 6, which keeps its own `(b)`. The alphabetical-order option was not taken.
+- R40 (minor, `UndefinedCheck`): a defined term with a possessive never matched. Fixed: defined terms go
+  through step 1's possessive rule before the comparison (`UndefinedPhraseTest`); guide step 6.
+- R41 (minor, `UndefinedCheck`): two defined terms joined by `and` were reported. Fixed: a candidate whose parts
+  between linking words are each defined counts as defined (`UndefinedPhraseTest`); guide step 6, recorded here
+  as a guide clarification.
+- R42 (minor, cover page name): `Cover-Page.md` was a body document. Fixed: the prefix is matched ignoring
+  case (`NormaliserTest`), and with no cover page file `MISSING_COVER_FIELD` says so
+  (`MissingCoverFieldCheckTest`); guide "What it reads" and `MISSING_COVER_FIELD`.
+- R43 (minor, `DraftReader`): `.MD` was skipped. Fixed: extensions ignore case (`DraftReaderTest`). Declined: a
+  `FILES` line in the text review. It would change the golden file and every README block, and listing skipped
+  files would add a component to the `Agreement` record that spec section 6 fixes; with this fix the reported
+  drop no longer happens, and the guide lists which files are read.
+- R44 (minor, `TextReport`): control characters reached the console. Fixed: every character below 0x20 but the
+  line feed, and 0x7F, is written as a Java escape (`AsciiOutputTest`, using the octal escape `\033` and `\r`).
+- R45 (minor, `Sentences`): the cost per phrase grew with line length. Fixed for `UNDEFINED`: `Phrases` records
+  each candidate's line start as it reads the text once, `Sentences` takes it, the heading test reads at most
+  seven characters, and `CoverPage.inSignatureTable` returns at once for a body document. `CaseCheck` now runs
+  the sentence and heading tests only for uses that could fire. A precomputed line-start array was not added,
+  because it would need a new component in the `SourceFile` record of spec section 6. `LongInputTest` gains a
+  file with one line of 224,010 characters of the reviewer's repeated phrase; the whole test took 0.323 s
+  in the fixer's verify run.
+
 ## Disagreement log
 
 - 2026-11-23, test engineer step: `OracleCaseTest` first ran and matched `expected/edited.delta.txt` exactly. No
   disagreement, so nothing was settled and neither side changed. The four metamorphic relations found no violation.
+- 2026-11-23, fixer step (R16): the first-run match above was largely by construction. While building M2 to M6
+  the builders compared their work with `expected/edited.delta.txt` and `oracle/NOTES.md`, and the checker
+  follows the oracle's reading on these points its notes list under "Gaps and ambiguities":
+  - Gap 1, the sentence-start test made at a trimmed candidate's own first word: from the oracle's notes
+    (M6 point 4). Guide clarified (`UNDEFINED` step 5).
+  - Gap 3, a bracket straight after a digit is no sub-clause: from the oracle's notes (M2 point 2). Guide
+    clarified ("Clauses").
+  - Gap 4, references read in every file, the cover page included: from the oracle's notes (M5 point 1). Guide
+    clarified (`BROKEN_XREF`).
+  - Gap 5, link text cut like any other text for `UNDEFINED`: from the oracle's notes (M6 point 4). Guide
+    clarified (`UNDEFINED`).
+  - Gap 7, a one-letter capital such as `A` in `Annex A` is a word: from the oracle's notes (M6 point 3). The
+    guide's step 1 already says it; not changed.
+  - Gaps 2 and 6, where a finding on a field's heading line and on lines after a value points: both sides read
+    the guide's sentence on a heading field's section the same way; M2 checked the checker against the notes.
+  - The M6 builder also compared its candidate listing with the oracle's own helper output,
+    `work/scan-clean.txt` and `work/scan-edited.txt` in the oracle's scratch folder (read only, never copied
+    back), and `diff` printed nothing.
+  Which side changed: neither the checker nor `expected/edited.delta.txt`; the guide was clarified for gaps 1,
+  3, 4 and 5.

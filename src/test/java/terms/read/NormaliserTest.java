@@ -35,6 +35,13 @@ class NormaliserTest {
     }
 
     @Test
+    void aByteOrderMarkIsDroppedAngleTextThatIsNoKnownTagIsKeptAndTheCoverPageNameIgnoresCase() {
+        SourceFile f = check((char) 0xFEFF + "1. <Party A Name> and <b>B</b>", "1. <Party A Name> and B");
+        assertEquals(1, f.rawOffset()[0]);
+        assertTrue(Normaliser.normalise("Cover-Page.md", "x").coverPage());
+    }
+
+    @Test
     void aCoverPageLinkKeepsItsTextAndRecordsTheFieldAndAnotherSpanDoesNot() {
         String raw = "for the <span class=\"coverpage_link\">Purpose</span> <span class=\"x\">only</span>";
         SourceFile f = check(raw, "for the Purpose only");

@@ -32,6 +32,16 @@ class BrokenXrefCheckTest {
     }
 
     @Test
+    void aByteOrderMarkBeforeClause1AReferenceToAnotherDocumentAndADeeperNumberGiveNoFinding() {
+        Agreement bom = new Agreement("test", List.of(Normaliser.normalise("terms.md",
+                (char) 0xFEFF + "1. Scope. It applies.\n2. Term. See Section 1.\n")));
+        assertEquals(List.of(), Checker.review(bom).findingsOf(IssueCode.BROKEN_XREF));
+        // Section 3.4.5 is not read short as Section 3.4, a clause that does not exist.
+        assertEquals(List.of("Section 4"), subjects("Under 18 U.S.C. Section 1833(b), Section 5 of the Companies Act"
+                + " 2014, Clause 9 of Schedule 2 and Section 3.4.5 hold, but not Section 4 of this agreement."));
+    }
+
+    @Test
     void referencesAreReadInEveryFileButTheSignatureTableWithAPlainDetail() {
         List<Finding> found = review("src/test/drafts/broken-xref").findingsOf(IssueCode.BROKEN_XREF);
         // Section 8 sits in the signature table; Section 1(b), Clause 2.1 and Section 3 in clause 2 are valid.

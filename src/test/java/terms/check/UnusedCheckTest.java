@@ -2,10 +2,12 @@ package terms.check;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import terms.define.Use;
 import terms.read.DraftReader;
 
 class UnusedCheckTest {
@@ -25,9 +27,14 @@ class UnusedCheckTest {
     @Test
     void anExactUseALinkInOtherCapitalsAndAFieldNamedInABodyDocumentCountAsUsed() {
         List<String> subjects = REVIEW.findingsOf(IssueCode.UNUSED).stream().map(Finding::subject).toList();
-        assertFalse(subjects.contains("Services"));
-        assertFalse(subjects.contains("Purpose"));
-        assertFalse(subjects.contains("Effective Date"));
+        for (String term : List.of("Services", "Purpose", "Effective Date")) {
+            assertFalse(subjects.contains(term), term);
+            assertTrue(REVIEW.definitions().stream().anyMatch(definition -> definition.term().equals(term)), term);
+        }
+        List<Use> uses = REVIEW.uses();
+        assertTrue(uses.stream().anyMatch(use -> use.term().equals("Services") && use.exactCase() && !use.viaLink()));
+        assertTrue(uses.stream().anyMatch(use -> use.term().equals("Purpose") && use.viaLink() && !use.exactCase()));
+        assertTrue(uses.stream().anyMatch(use -> use.term().equals("Effective Date") && use.file().equals("terms.md")));
     }
 
     @Test

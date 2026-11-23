@@ -17,12 +17,12 @@ public final class Phrases {
     private static final List<String> LINKING = List.of("of", "and", "the", "to", "for", "in");
     private static final int MAX_WORDS = 5;
 
-    /** One candidate: its words joined by single spaces, and its span in the text from its first to its last word. */
-    public record Phrase(String text, List<String> words, int start, int end) {
+    /** One candidate: its words joined by single spaces, its span from its first to its last word, its line start. */
+    public record Phrase(String text, List<String> words, int start, int end, int lineStart) {
     }
 
-    /** One word with any trailing 's or ' dropped, and where it starts in the text. */
-    private record Word(String text, int start) {
+    /** One word with any trailing 's or ' dropped, where it starts in the text, and where its line starts. */
+    private record Word(String text, int start, int lineStart) {
 
         boolean linking() {
             return LINKING.stream().anyMatch(text::equalsIgnoreCase);
@@ -46,11 +46,17 @@ public final class Phrases {
         List<Word> run = new ArrayList<>();
         Matcher match = WORD.matcher(text);
         int previousEnd = 0;
+        int lineStart = 0;
         while (match.find()) {
+            // The line start is found in the gap since the last word, so a long line is read once.
+            String gap = text.substring(previousEnd, match.start());
+            if (gap.indexOf('\n') >= 0) {
+                lineStart = previousEnd + gap.lastIndexOf('\n') + 1;
+            }
             // Step 1: a trailing 's or ' is dropped before anything else, so Party's is read as Party.
-            Word word = new Word(match.group().replaceFirst("'s?$", ""), match.start());
+            Word word = new Word(match.group().replaceFirst("'s?$", ""), match.start(), lineStart);
             boolean joins = word.capitalised() || word.linking();
-            boolean onlySpaces = text.substring(previousEnd, match.start()).replace(" ", "").isEmpty();
+            boolean onlySpaces = gap.replace(" ", "").isEmpty();
             if (!joins || !onlySpaces) {
                 endRun(run, phrases);
             }
@@ -97,7 +103,8 @@ public final class Phrases {
             List<String> texts = words.stream().map(Word::text).toList();
             Word last = words.get(words.size() - 1);
             int end = last.start() + last.text().length();
-            phrases.add(new Phrase(String.join(" ", texts), texts, words.get(0).start(), end));
+            Word first = words.get(0);
+            phrases.add(new Phrase(String.join(" ", texts), texts, first.start(), end, first.lineStart()));
         }
     }
 }
