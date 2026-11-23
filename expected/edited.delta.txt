@@ -1,0 +1,39 @@
+# Expected delta: findings(drafts/edited) minus findings(drafts/clean-control), as a multiset of lines.
+# Written by a separate agent from the user guide and the clean draft, in a folder without the code.
+# The working for every line is in oracle/NOTES.md. Totals: 11 lines with +, 1 line with -.
+
+# cover-page.md, Effective Date: date replaced by an unfilled bracket (BLANK rule 1)
++ BLANK|cover-page.md|Effective Date|[date of last signature]
+
+# cover-page.md, MNDA Term: both options ticked (BLANK rule 3)
++ BLANK|cover-page.md|MNDA Term|MNDA Term
+
+# cover-page.md, Jurisdiction: value deleted (BLANK rule 2)
++ BLANK|cover-page.md|Jurisdiction|Jurisdiction
+
+# cover-page.md, line above the signature table (MNDA Modifications section): defined term in lower case
++ CASE|cover-page.md|MNDA Modifications|effective date
+
+# standard-terms.md cl 11 now links to MNDA Modifications, so the clean control's UNUSED for that field goes
+- UNUSED|cover-page.md|MNDA Modifications|MNDA Modifications
+
+# standard-terms.md cl 2: Receiving Party defined again, earlier definition in the same file (cl 1)
++ DEFINED_TWICE|standard-terms.md|cl 2|Receiving Party
+
+# standard-terms.md cl 2: Representatives defined, later written only in lower case
++ UNUSED|standard-terms.md|cl 2|Representatives
+
+# standard-terms.md cl 6: Business Days used twice in (b) and (c), never defined
++ UNDEFINED|standard-terms.md|cl 6|Business Days
+
+# standard-terms.md cl 6: clause 6 exists but has no sub-clause (d)
++ BROKEN_XREF|standard-terms.md|cl 6|Section 6(d)
+
+# standard-terms.md cl 7: Confidential Information in lower case mid-sentence
++ CASE|standard-terms.md|cl 7|confidential information
+
+# standard-terms.md cl 10: there is no clause 12
++ BROKEN_XREF|standard-terms.md|cl 10|Section 12
+
+# standard-terms.md cl 11: link to a field the cover page does not have
++ MISSING_COVER_FIELD|standard-terms.md|cl 11|Notice Address

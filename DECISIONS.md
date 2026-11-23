@@ -119,6 +119,69 @@ Sections are added as the build goes on. Every figure here comes from a command 
   the oracle's rows, `expected/edited.delta.txt`, `oracle/NOTES.md`.
 - Still to record at copy-back: the listing after, the copy-back command and the commit hash.
 
+### Oracle outputs copied back (2026-11-23)
+
+- The oracle agent reported it was done: 17 edits (11 in the standard terms, 6 on the cover page), and a delta
+  of 11 `+` lines and 1 `-` line. It ran no checker, because its folder holds no checker code.
+- Listing of the folder after the oracle step, before copy-back (same command as the listing before):
+
+  ```
+  6741 ./BRIEF.md
+  17508 ./USER_GUIDE.md
+  7112 ./drafts/CHANGES.md
+  1759 ./drafts/clean-control/cover-page.md
+  7472 ./drafts/clean-control/standard-terms.md
+  1774 ./drafts/edited/cover-page.md
+  7765 ./drafts/edited/standard-terms.md
+  1898 ./expected/edited.delta.txt
+  25267 ./oracle/NOTES.md
+  6957 ./work/Scan.java
+  2627 ./work/apply_edits.pl
+  17069 ./work/guide-flat.txt
+  4173 ./work/scan-clean.txt
+  4475 ./work/scan-edited.txt
+  ```
+
+- Inputs checked unchanged with `cmp`: `USER_GUIDE.md` and both clean-control drafts in the folder are identical
+  to the repo's, and the first 3181 bytes of the folder's `drafts/CHANGES.md` (`head -c 3181 | cmp`) are
+  identical to the repo's committed copy, so the clean-control rows are untouched and 17 rows were appended.
+- Checked before copying, without changing anything: the five outputs have no byte at or above 128 and no
+  carriage return, so `.gitattributes` changes nothing on commit. The dash, company-name and wording greps of
+  spec criteria 17 to 19 found nothing in them, nor in the lines the oracle added to the drafts.
+- Copy-back command, in Git Bash with the same `R` and `O` as above. `test -e` on the three target folders
+  printed nothing first.
+
+  ```
+  mkdir -p "$R/drafts/edited" "$R/expected" "$R/oracle"
+  cp "$O/drafts/edited/cover-page.md" "$O/drafts/edited/standard-terms.md" "$R/drafts/edited/"
+  cp "$O/drafts/CHANGES.md" "$R/drafts/CHANGES.md"
+  cp "$O/expected/edited.delta.txt" "$R/expected/edited.delta.txt"
+  cp "$O/oracle/NOTES.md" "$R/oracle/NOTES.md"
+  ```
+
+- `cmp` showed each copied file identical to the oracle's. Nothing in them was edited. `sha256sum` in the repo:
+
+  ```
+  9c841c792b4ce017798e2b1eaeb12b05e333ab0fead10a134a04ae692729e7ac *drafts/edited/cover-page.md
+  ee96c7aba9bdbcd0b8b0290a0355f694920cc8fe69696df95cea023ebf4e8d54 *drafts/edited/standard-terms.md
+  7c7b3e87299c08030d8594a972ab22b6a5661faae4d8c1cbcb0b0b6e703413e7 *drafts/CHANGES.md
+  ecabc64ba2b8504c1b4693a100502a0f24d2527657f73a6380a04037a3b555c2 *expected/edited.delta.txt
+  69d47b0f78f510937700e9bedc8b1ac761f127ffe4394770a535069135fbbd7a *oracle/NOTES.md
+  ```
+
+- Listing of the folder after copy-back: the same 14 files with the same sizes as the listing above.
+- Not copied back: `BRIEF.md` (the manager's), `USER_GUIDE.md` and the clean-control drafts (copies of the
+  repo's), and `work/`, because spec section 8 names only the five outputs. `oracle/NOTES.md` names
+  `work/Scan.java`, the agent's own counting helper (not the checker), and its two output files; they stay in
+  the scratch folder. `work/` also holds the script the agent used to apply its edits and a flattened copy of
+  the guide.
+- Spec section 8 step 4 (`OracleCaseTest`) is not run here: there is no checker code yet. It is written and run
+  in the test engineer's step (plan step 6), as S2 says. The points the oracle settled where the guide is open
+  are under "Gaps and ambiguities" in `oracle/NOTES.md`; any that disagree with the checker go to the
+  disagreement log below.
+- Commit: `test: edited draft and expected changes from the oracle step`. Its hash is recorded by the next
+  commit, because a commit cannot hold its own hash.
+
 ## Disagreement log
 
 Empty until `OracleCaseTest` first runs.
