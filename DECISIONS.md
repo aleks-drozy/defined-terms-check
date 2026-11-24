@@ -1084,3 +1084,21 @@ Findings:
 - m13 (minor, `.github/workflows/ci.yml`): the actions are pinned by tag (`checkout@v6`, `setup-java@v5`,
   `upload-artifact@v6`), not by commit SHA. Declined: the workflow has never run, and pinning to a SHA needs the
   SHAs read from GitHub, which this offline build does not fetch. Listed for whoever first runs the workflow.
+
+Screenshot taken again (spec section 10), because m9 changed the page heading the old image showed:
+
+- Run in Windows PowerShell on 2026-11-24 from the repo root, with the working tree clean at commit
+  `3d463c0e10a3c24d35d6b5e8cfe4e4c23c4fec5d` (the fixes above), straight after `.\demo.cmd` exited 0:
+
+  ```
+  & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --no-first-run --user-data-dir="C:\scratch\edge-headless-profile" --window-size=1280,900 --screenshot="C:\Users\Alex\Projects\defined-terms-check\docs\review.png" "file:///C:/Users/Alex/Projects/defined-terms-check/report/edited/review.html"
+  ```
+
+- The scratch profile folder was there from the docs step. Edge wrote `docs/review.png`, 62296 bytes, 1280 by
+  900 pixels (read from the PNG header with `od`), and no Edge process with that profile was left running. The
+  agent that took it looked at the image: it is the HTML review of `drafts/edited`, not an error page, with the
+  heading `Defined terms review: edited`, the not-legal-advice paragraph and `cover-page.md` as written, with
+  highlights on the Effective Date placeholder, both ticked MNDA Term boxes, the Governing Law & Jurisdiction
+  heading, the empty Jurisdiction label, "effective date" and "CC BY". The page's inline style still applies
+  under the new Content-Security-Policy (long lines wrap). The main code in the commit that adds the image is
+  that of `3d463c0`, so the picture matches it.
