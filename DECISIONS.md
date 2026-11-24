@@ -921,3 +921,13 @@ Adversarial review:
     back), and `diff` printed nothing.
   Which side changed: neither the checker nor `expected/edited.delta.txt`; the guide was clarified for gaps 1,
   3, 4 and 5.
+
+### Orchestrator decision 2026-11-24: the pom's display name
+
+- The pom's `<name>` element now reads `Defined Terms Check` instead of the display name copied from the skeleton repo. Until
+  now every Maven build printed the other project's name in its "Building ..." line.
+- Why the edit list did not cover it: spec section 3 keeps the toolchain byte for byte (the wrapper, its
+  properties, and every plugin and dependency version) so that the proven build is not disturbed. The display
+  name is not part of the toolchain. No version, plugin or dependency changed; the diff is one line.
+- Decided by the session that ran the round 2 build, after the acceptance step, closing the open item that the
+  skeleton, review and acceptance steps left for this decision.
