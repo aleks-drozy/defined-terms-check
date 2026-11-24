@@ -56,11 +56,15 @@ class MainTest {
         assertTrue(counts.out().contains("(cap 3450)"), counts.out());
     }
 
+    /** Security review m8 and m10 added the path that is not valid: one error line, escaped to ASCII, exit 2. */
     @Test
-    void anUnknownCommandOrAMissingArgumentIsBadUsage() {
+    void anUnknownCommandAMissingArgumentOrAPathThatIsNotValidIsBadUsage() {
         for (String[] args : List.of(new String[] {"nonsense"}, new String[] {"review"}, new String[] {"sample"},
                 new String[] {"codes", "x"}, new String[] {"counts", "x"})) {
             assertEquals(new Run(2, Main.USAGE + "\n"), run(args));
         }
+        Run invalid = run("review", "a\0b");
+        assertTrue(invalid.code() == 2 && invalid.out().startsWith("review: ") && invalid.out().endsWith("a\\u0000b\n")
+                && invalid.out().lines().count() == 1, invalid.out());
     }
 }

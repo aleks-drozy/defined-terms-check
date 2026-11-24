@@ -46,10 +46,13 @@ class DraftReaderTest {
         assertReadError(dir, "no .md or .txt file in ");
     }
 
+    /** Security review M1 added the file over 2 MB, refused before it is read. Symbolic links: HtmlSafetyTest. */
     @Test
-    void aFileThatIsNotUtf8IsAReadError() throws IOException {
-        Files.write(dir.resolve("bad.md"), new byte[] {'a', (byte) 0x93, 'b'});
+    void aFileThatIsNotUtf8OrOver2MbIsAReadError() throws IOException {
+        Path bad = Files.write(dir.resolve("bad.md"), new byte[] {'a', (byte) 0x93, 'b'});
         assertReadError(dir, "/bad.md is not UTF-8 text");
+        Files.write(bad, new byte[2 * 1024 * 1024 + 1]);
+        assertReadError(dir, "/bad.md is over 2 MB, the largest draft file read");
     }
 
     @Test

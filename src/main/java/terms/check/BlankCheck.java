@@ -24,8 +24,9 @@ public final class BlankCheck implements Check {
     public List<Finding> run(ReviewInput input) {
         List<Finding> findings = new ArrayList<>();
         for (SourceFile file : input.agreement().files()) {
-            findings.addAll(brackets(input, file));
-            findings.addAll(angles(input, file));
+            int table = CoverPage.tableStart(file);
+            findings.addAll(brackets(input, file, table));
+            findings.addAll(angles(input, file, table));
             if (file.coverPage()) {
                 findings.addAll(fields(input, file));
             }
@@ -37,7 +38,7 @@ public final class BlankCheck implements Check {
      * Rule 1. A [ opens a bracket and the next ] on the same line closes it; a [ inside an open bracket is text. A
      * checkbox is exempt only as the mark of an option line, "- [x]" at the start of its line.
      */
-    private static List<Finding> brackets(ReviewInput input, SourceFile file) {
+    private static List<Finding> brackets(ReviewInput input, SourceFile file, int table) {
         String text = file.text();
         List<Finding> findings = new ArrayList<>();
         int open = -1;
@@ -52,7 +53,7 @@ public final class BlankCheck implements Check {
                 boolean link = text.startsWith("(", i + 1);
                 boolean box = bracket.equals("[x]") || bracket.equals("[X]") || bracket.equals("[ ]");
                 boolean checkbox = box && open == Lines.start(text, open) + 2 && text.startsWith("- ", open - 2);
-                if (!link && !checkbox && !CoverPage.inSignatureTable(file, open)) {
+                if (!link && !checkbox && !CoverPage.inSignatureTable(text, table, open)) {
                     findings.add(input.finding(IssueCode.BLANK, Severity.ERROR, file.name(), open, i + 1, bracket,
                             "bracketed text left unfilled"));
                 }
@@ -63,13 +64,13 @@ public final class BlankCheck implements Check {
     }
 
     /** Rule 1 for angle brackets: text the reader kept as no HTML tag, unless a web or mail address or a comment. */
-    private static List<Finding> angles(ReviewInput input, SourceFile file) {
+    private static List<Finding> angles(ReviewInput input, SourceFile file, int table) {
         List<Finding> findings = new ArrayList<>();
         Matcher angle = ANGLE.matcher(file.text());
         while (angle.find()) {
             String inner = angle.group(1);
             boolean address = inner.contains("://") || inner.contains("@") || inner.startsWith("!");
-            if (!address && !CoverPage.inSignatureTable(file, angle.start())) {
+            if (!address && !CoverPage.inSignatureTable(file.text(), table, angle.start())) {
                 findings.add(input.finding(IssueCode.BLANK, Severity.ERROR, file.name(), angle.start(), angle.end(),
                         angle.group(), "bracketed text left unfilled"));
             }
@@ -97,7 +98,10 @@ public final class BlankCheck implements Check {
         return findings;
     }
 
-    /** The end of the last checkbox line of the group. Blank lines between its checkbox lines are passed over. */
+    /**
+     * The end of the last checkbox line of the group, before a carriage return that ends it in a CRLF file. Blank
+     * lines between its checkbox lines are passed over.
+     */
     private static int groupEnd(String text, OptionGroup group) {
         int end = Lines.end(text, group.offset());
         for (int box = 1; box < group.boxes(); ) {
@@ -106,6 +110,6 @@ public final class BlankCheck implements Check {
                 box++;
             }
         }
-        return end;
+        return text.charAt(end - 1) == '\r' ? end - 1 : end;
     }
 }

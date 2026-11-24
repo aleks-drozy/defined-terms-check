@@ -67,7 +67,7 @@ public final class TextReport {
         int termWidth = "TERM".length();
         int whereWidth = "DEFINED IN".length();
         for (Definition first : firsts) {
-            termWidth = Math.max(termWidth, first.term().length());
+            termWidth = Math.max(termWidth, fit(first.term()).length());
             whereWidth = Math.max(whereWidth, definedIn(first).length());
         }
         String row = "%-" + termWidth + "s  %-" + whereWidth + "s  %4s  %s\n";
@@ -75,12 +75,21 @@ public final class TextReport {
         for (Definition first : firsts) {
             long uses = review.uses().stream()
                     .filter(use -> use.exactCase() && use.term().equals(first.term())).count();
-            sb.append(String.format(Locale.ROOT, row, first.term(), definedIn(first), uses, issues(review, first)));
+            sb.append(String.format(Locale.ROOT, row, fit(first.term()), definedIn(first), uses,
+                    issues(review, first)));
         }
     }
 
     private static String definedIn(Definition definition) {
-        return definition.file() + " " + definition.where();
+        return fit(definition.file() + " " + definition.where());
+    }
+
+    /**
+     * The text cut to 60 characters, ending in "..." when it was longer. Every row is padded to the widest cell, so
+     * without this one long name would pad every row and the review would grow with the square of the input.
+     */
+    private static String fit(String text) {
+        return text.length() <= 60 ? text : text.substring(0, 57) + "...";
     }
 
     /** Each code and severity of the findings whose subject is the term ignoring case, so CASE findings count too. */
@@ -106,8 +115,11 @@ public final class TextReport {
                 finding.file(), finding.where(), finding.subject(), finding.detail());
     }
 
-    /** Any character but a line feed and printable ASCII becomes a Java escape, so no draft can steer a terminal. */
-    private static String ascii(String text) {
+    /**
+     * Any character but a line feed and printable ASCII becomes a Java escape, so no draft can steer a terminal.
+     * Main sends its error lines, which can name a file of the draft folder, through it too.
+     */
+    public static String ascii(String text) {
         StringBuilder sb = new StringBuilder();
         for (char c : text.toCharArray()) {
             boolean plain = c == '\n' || c >= 0x20 && c < 0x7F;

@@ -21,9 +21,11 @@ One agreement is one folder. From the repo root:
 - Other systems: `./demo.sh review drafts/edited --html report/edited`
 - Either, without the script: `java src/main/java/terms/Main.java review <folder> [--html <folder>]`
 
-`review` prints the text review. With `--html <folder>` it also writes `review.html` into that folder.
-`codes` prints the table of issue codes below. With no command, the demo runs on the two sample drafts and
-writes their HTML reviews to `report/edited/review.html` and `report/clean-control/review.html`.
+`review` prints the text review. With `--html <folder>` it also writes `review.html` into that folder. When
+`review.html` there is a symbolic link, it is refused (exit 2) and never written through, so the page cannot
+replace a file somewhere else. `codes` prints the table of issue codes below. With no command, the demo runs
+on the two sample drafts and writes their HTML reviews to `report/edited/review.html` and
+`report/clean-control/review.html`.
 The scripts need JDK 22 or newer.
 
 ## What it reads
@@ -32,6 +34,9 @@ The scripts need JDK 22 or newer.
   in name order. Subfolders and other files are ignored. A file whose name starts with `cover-page` (in any
   capitals, so `Cover-Page.md` too) is a cover page; every other file is a body document. One cover page per
   agreement is supported: a second file whose name starts with `cover-page` is a read error.
+- A draft file is read only as a plain file of the folder. A file with one of those names that is a symbolic
+  link is a read error, and a link is never followed, so no file outside the folder is read through one. A
+  file over 2 MB is a read error too, found before the file is read.
 - The text is normalised in memory before any check, and the file itself is never changed:
   - a byte order mark (U+FEFF) at the start of a file, which some Windows editors write, is dropped;
   - curly double quotes (U+201C, U+201D) become `"`, and curly single quotes (U+2018, U+2019) become `'`;
@@ -54,7 +59,9 @@ In a body document, a line that starts with a number and a full stop (`5.`), or 
 full stop (`2.1`), then a space, a tab or the end of the line, starts a numbered clause. Heading marks may
 come first, so `## 1. Definitions` starts clause 1. The clause runs to the next clause start in the same file
 or to the end of the file. Its number is written without the final full stop: `5`, `2.1`. A title such as
-`Section 1. Definitions` does not start a clause (see "What it cannot see").
+`Section 1. Definitions` does not start a clause (see "What it cannot see"). Only a line feed ends a line,
+as everywhere in the checks (a carriage return just before it is allowed), so a number after another line
+separator, such as U+0085 or U+2028, starts no clause, and a bracket there starts no sub-clause.
 
 A lettered sub-clause is one lower-case letter in round brackets, such as `(a)`, at the start of a line or
 after a space or a tab, inside a clause. It is indexed under that clause, so `(b)` inside clause 6 makes `6(b)`
@@ -64,7 +71,9 @@ names a sub-clause rather than starting one.
 
 ### Cover page fields
 
-- Each level-3 heading (`### Name`) on a cover page is a field named by the heading text.
+- Each level-3 heading (`### Name`) on a cover page is a field named by the heading text, when that text is
+  at most 60 characters long, the longest a quoted term may be. A longer level-3 heading is no field, but it
+  still ends the section before it.
 - Inside a field's section, a line that starts with one to four capitalised words followed directly by a colon
   (for example `Governing Law:` and `Jurisdiction:`) is also a field, named by those words, but only when the
   section's first line of text (helper text left out) is such a line, and never when the words are the
@@ -322,8 +331,9 @@ cover page fields exempt.
 - WARN: a point to review. `UNDEFINED` is labelled "possible", `CASE` "review", and a `DEFINED_TWICE` across
   files "check they agree".
 
-Exit codes of `review`: 0 when there is no ERROR, 1 when there is at least one ERROR, 2 for a usage or read
-error (for example a folder with no `.md` or `.txt` file, or a file that is not UTF-8), 3 when the JDK is too
+Exit codes of `review`: 0 when there is no ERROR, 1 when there is at least one ERROR, 2 for a usage, read or
+write error (for example a folder with no `.md` or `.txt` file, a file that is not UTF-8 or is over 2 MB, a
+symbolic link, or a path the system does not accept), printed as one line, 3 when the JDK is too
 old (through `demo.cmd` or `demo.sh`; without a script, an old JDK fails with the launcher's own exit code).
 The demo exits 0 after printing.
 
@@ -354,6 +364,11 @@ use a phrase, and any later addition is recorded in `DECISIONS.md` with its reas
   quotes is not a definition.
 - Blanks written without brackets, such as a run of underscores or `TBD`.
 - Clause titles written as `Section 1. Definitions` (they start no clause), and references deeper than `N.N`.
+- Drafts built to be slow. An ordinary draft of 200 KB is reviewed in seconds (`LongInputTest`), but some
+  drafts of that size built for the purpose take much longer than ordinary drafts: one line holding 20,000
+  different defined terms took about 8 minutes for the text review and about 9 with the HTML review, and 6,000
+  cover page headings or 8,000 clauses with broken references took 26 to 61 seconds. `DECISIONS.md`
+  ("Security review findings 2026-11-24") lists the shapes and their measured times.
 
 ## How to read the HTML review
 
@@ -362,5 +377,8 @@ to see its code, severity and detail. A highlight inside another is drawn inside
 partly are drawn as adjacent pieces with the same title. A finding that covers no text, such as an empty link,
 has an empty highlight at its place. Below the drafts is the list of issues, each linked to its highlight.
 The terms index (each defined term, where it is defined, how many exact uses it has and its issues) is in the
-text review that `review` prints, not in the HTML page. The page is a single file with no script and no
-external resource, so it opens offline.
+text review that `review` prints, not in the HTML page; there a term or a place longer than 60 characters is
+cut to 60 and ends in `...`. The page is a single file with no script and no external resource, so it opens
+offline, and its Content-Security-Policy tells the browser to load and run nothing. Its title and heading
+name the draft folder by its own name, not by its full path, so a page that is passed on does not show where
+the draft was kept.

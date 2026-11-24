@@ -56,11 +56,13 @@ public final class DefinitionFinder {
     private static void addMatches(List<Definition> found, SourceFile file, java.util.regex.Pattern regex,
             Pattern pattern, ClauseIndex clauses, List<CoverField> fields) {
         Matcher match = regex.matcher(file.text());
+        int table = CoverPage.tableStart(file);
+        int[] lineStarts = Lines.starts(file.text());
         while (match.find()) {
             int offset = match.start(1);
-            if (!CoverPage.inSignatureTable(file, offset)) {
+            if (!CoverPage.inSignatureTable(file.text(), table, offset)) {
                 String where = Where.of(file, clauses, fields, offset);
-                int line = Lines.number(file.text(), offset);
+                int line = Lines.number(lineStarts, offset);
                 found.add(new Definition(match.group(1), file.name(), where, offset, line, pattern, match.group()));
             }
         }

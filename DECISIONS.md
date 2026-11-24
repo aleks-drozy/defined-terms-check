@@ -931,3 +931,156 @@ Adversarial review:
   name is not part of the toolchain. No version, plugin or dependency changed; the diff is one line.
 - Decided by the session that ran the round 2 build, after the acceptance step, closing the open item that the
   skeleton, review and acceptance steps left for this decision.
+
+## Security review findings 2026-11-24 (plan step 7, run after acceptance)
+
+The security review is one of the review passes of plan step 7. It ran after the acceptance step, on commit
+`1c9713c`, because the in-build security review failed on a server error; the code, honesty and adversarial
+reviews ran in the build ("Review findings 2026-11-23"). Its verdict was "ship with fixes", with no blocker:
+four major findings (M1 to M4; these names are the review's, not the module names above) and nine minor ones
+(m5 to m13). It found the HTML escaping sound and every highlight offset correct. This entry is the fixer step
+(plan step 8) for its findings, each listed below with what was done or why it was declined.
+
+Checks made for the fixes, in this repo and in `C:\scratch\dtc-sec\` (scratch, nothing committed from it):
+
+- Both sample reviews were printed by the code at `1c9713c` and by the fixed code (`sample edited`,
+  `sample clean`); `diff` printed nothing, and `review drafts/clean-control` still equals
+  `expected/clean-control.report.txt` with carriage returns removed. So no finding on either sample draft
+  changed. The golden file, the drafts and the oracle's files are untouched.
+- The reviewer's probes for M1, M2 and m10 were rebuilt in `C:\scratch\dtc-sec\before\`, the links made with
+  `Files.createSymbolicLink` (this machine allows it). At `1c9713c` M1 and M2 reproduced: exit 0 with the linked
+  file's text in `review.html`, and exit 0 with the linked file outside the folder replaced by the page. With
+  the fix each gives the result named below.
+- `.\mvnw.cmd -B verify`: BUILD SUCCESS, 115 tests, 0 failures, 0 errors, 1 skipped (`UsedBeforeDefinedTest`),
+  green on its first run after the fixes and again after the last edit. The new link test ran (it was not
+  skipped). `.\demo.cmd` exited 0 with the header and both HTML paths.
+- Size: `java src/main/java/terms/Main.java counts` printed `3444 in 75 files (cap 3450)`, against
+  `3353 in 75 files` at `1c9713c`. No test was removed and no assertion weakened, so no cut was needed. To stay under the cap, three of
+  the new cases extend an existing test method instead of adding one, and each method was renamed to say so:
+  `DraftReaderTest` (not UTF-8, now also over 2 MB), `MainTest` (bad usage, now also a path that is not valid)
+  and `ClauseIndexTest` (heading marks and tabs, now also U+0085 and CRLF line ends). One expectation changed by
+  design: `HtmlSafetyTest` now expects the demo page's heading `Defined terms review: edited` (m9).
+- `USER_GUIDE.md` now says how reading and writing treat symbolic links and files over 2 MB ("How to run it",
+  "What it reads", the exit codes), that only a line feed ends a line for clauses ("Clauses"), that a heading
+  over 60 characters is no field ("Cover page fields"), that drafts built to be slow can take much longer ("What
+  it cannot see"), and the 60-character columns, the Content-Security-Policy and the folder name ("How to read
+  the HTML review"). These describe the fixed behaviour; none changes a rule the oracle step worked from, and no
+  sample finding changed (above). The README's "How it works", `LongInputTest` bullet and "Limits" say the same in
+  short, and its numbers block is the `counts` output above.
+- `evidence/acceptance.txt` was not edited: no criterion's result changed. Its figures (112 tests, 3353 lines)
+  are those of its run at `1c9713c`.
+
+Findings:
+
+- M1 (major, `DraftReader`): the reader followed symbolic links, so a file outside the folder could reach the
+  HTML review. Fixed: each entry is looked at with `Files.readAttributes(..., NOFOLLOW_LINKS)`; a `.md` or
+  `.txt` name that is a symbolic link is a `DraftReadException` naming the file (exit 2, `... is a symbolic link;
+  only plain files are read`), not a silent skip, and a file over 2 MB (2,097,152 bytes) is one too, found from
+  the same attributes before anything is read. The file is then opened with `NOFOLLOW_LINKS` as well, so a link
+  put in its place after the listing is refused too. A hard link cannot be told from the file itself and is read
+  like it. Tests: `HtmlSafetyTest.aSymbolicLinkIsNeitherReadNorWrittenThrough` (creates the link; aborts as an
+  assumption if the platform refuses to create one) and `DraftReaderTest` (a file of 2 MB plus one byte).
+- M2 (major, `HtmlReport.write`): the writer followed a `review.html` that was a symbolic link and replaced the
+  file it pointed at. Fixed: the page is written with `CREATE`, `TRUNCATE_EXISTING` and `NOFOLLOW_LINKS`, so a
+  link there is refused by the open itself, before anything is truncated, and the error says `..., a symbolic
+  link, which is never written through` (exit 2). The same test checks the linked file keeps its text.
+- M3 (major, run time): fixed in part; the rest declined, with the measured times below. Fixed, the three hot
+  spots the review named as cheap:
+  1. `CoverPage.inSignatureTable` searched the rest of the text for a `### ` line once for every `|` line.
+     `CoverPage.tableStart` now finds the start of the last `### ` line once per file (`lastIndexOf("\n### ")`,
+     which also counts only a line feed as a line end), and each caller that asks about many positions passes
+     it in (`CoverPage.fields`, `UseFinder`, `DefinitionFinder`, `BlankCheck`, `BrokenXrefCheck`,
+     `UndefinedCheck`). The old regular expression is gone.
+  2. `Lines.number` counted line feeds from the start of the text for every call. `Lines.starts` now builds the
+     line-start array once per file and `Lines.number` binary-searches it (`ClauseIndex`, `DefinitionFinder`,
+     `UseFinder`); `CoverPage.fields` counts lines as it reads them. `SourceFile` is unchanged, since spec
+     section 6 fixes its components.
+  3. `Sentences.firstOnLine` walked from the line start with a new `Matcher` at every step, once for every
+     phrase. `Sentences.firstWord` now finds the first word of a line once, reusing one `Matcher`, and `Phrases`
+     records it for each line as it reads the text, so a line of 20,000 sub-clause markers is read once.
+  Measured in `C:\scratch\dtc-sec\`: the reviewer's shapes generated by a scratch program, the code at `1c9713c`
+  and the fixed code each compiled once with `javac` into a scratch class folder, each shape run with
+  `java -cp`, one run at a time, `review` and then `review --html`, wall time from `date +%s%N`. Every time
+  includes JVM start-up, which was 2.4 to 2.6 s for `codes` on this machine during the runs; it had about 560 MB
+  of free memory and other load. Seconds for `review`, then `review --html`:
+
+  ```
+  shape (as the review gave it)                                    at 1c9713c        fixed
+  cover page "### Last", "value", then "| a | b |" x 5,000          13.0 / 13.0       6.7 / 6.2
+    the same with 10,000 table lines                               37.3 / 33.9       6.6 / 7.6
+    the same with 20,000 table lines                              106.1 / 111.4      8.9 / 9.0
+  "1. " + "(a)" x 20,000 + " " + "x Foo Bar " x 10,000            153.9 / 149.6      9.1 / 10.7
+  8,000 lines "N. see Section 99999 here"                          26.3 / 48.5      26.2 / 43.0
+  6,000 cover headings "### Qxxxx" then "v"                        52.9 / 53.1      52.3 / 60.6
+  one line of 2,000 distinct ("Qxxxx") definitions                 11.0 / 14.4      11.7 / 14.0
+    the same with 4,000                                            not run          19.2 / 22.4
+    the same with 8,000                                            not run          50.3 / 60.9
+    the same with 20,000 (the review's 8 min 57 s end to end)      not run         478.3 / 550.0
+  "### " + "Long" x 12,500, "v", then 300 headings                 11.3 / 12.9       6.1 / 7.7
+  "### " + "Long" x 25,000, "v", then 5,000 headings               not run          35.7 / 34.0
+  ```
+
+  The three fixed hot spots took the table and marker shapes from 106 to 154 s down to about 9 s, of which
+  about 2.5 s is JVM start-up. The other shapes did not change, because their time goes to the pairwise loops.
+  A JFR sample of the fixed code (`-XX:StartFlightRecording`, read with `jfr print`) showed where: for the 6,000
+  headings, 907 of 2,502 samples in `TextReport.issues`, 526 in `UseFinder.writtenAt` and 238 in
+  `DefinedTwiceCheck.earlier`; for the 8,000 references, most samples in the stream behind
+  `ClauseIndex.exists` and in `ClauseIndex.at`.
+
+  Declined: indexing the remaining pairwise loops the review lists (`DefinedTwiceCheck.earlier`,
+  `UseFinder.longestAt`, `UnusedCheck.used`, `UndefinedCheck.insideDefinition`, `TextReport.termsIndex` and
+  `issues`, `HtmlReport.highlight`, `ClauseIndex.at` and `exists`, `Where.of`). It needs a map or a sweep in
+  about eight classes, and the fixes above left 6 lines under the hard cap of 3,450. So drafts like the
+  distinct-terms line still take much longer than ordinary drafts, and `USER_GUIDE.md` ("What it cannot see")
+  and the README limits say so. Criterion 10 (`LongInputTest`, 200 KB within 30 seconds) is not claimed to cover
+  these shapes: its draft is the standard terms repeated, plus long lines aimed at backtracking. The reviewer's
+  three shapes were not added to `LongInputTest`, for the same lack of room. The input size cap the review
+  suggests is in M1 (2 MB per file).
+- M4 (major, `TextReport`, `CoverPage`): every terms-index row was padded to the longest term or "defined in"
+  text, and a cover heading name had no length limit, so the text review grew with the square of the input.
+  Fixed: both columns are cut to 60 characters, the cut text ending in `...`, and a level-3 heading of more than
+  60 characters, the longest a quoted term may be, is no field. 60 rather than the review's example of 40,
+  because the clean control's longest "defined in" text, `cover-page.md Governing Law & Jurisdiction`, has 42
+  characters, and 40 would have changed the golden file for no safety reason. Test: `LongInputTest` (a heading of
+  2,000 characters, a 127-character `Label:` name and 50 headings; the review must stay under 10 times the
+  draft's size and show the cut label). Run in `C:\scratch\dtc-sec\` on that draft of 2,638 characters, the code
+  at `1c9713c` printed a review of 228,207 characters (86 times) and the fixed code 13,682 (5 times). Measured with the reviewer's
+  shapes: the 53 KB draft (a heading of 50,000 characters, then 300 headings) gave a text review of 30,346,155
+  bytes at `1c9713c` and 49,022 bytes with the fix; the 160 KB draft (100,000 characters, then 5,000 headings),
+  which ran out of memory in the review with `-Xmx256m`, now gives a text review of 815,124 bytes, and with
+  `-Xmx256m` it finished in 34.4 s, exit 0, with no `OutOfMemoryError` (815,105 bytes there, the folder having
+  been named by a shorter path in the first line).
+- m5 (minor, `ClauseIndex`, `CoverPage`): `CLAUSE_START`, `SUB_LETTER` and `FIELD_HEADING` let `^` match after a
+  lone carriage return, U+0085, U+2028 and U+2029, while `Lines` and `Sentences` end a line only at a line feed.
+  Fixed: the two `ClauseIndex` expressions use `UNIX_LINES`, and the clause line end is `\r?$`, so a CRLF line
+  such as `3.` still starts clause 3 as before; `FIELD_HEADING` was replaced by the `\n### ` search of M3. Test:
+  the reviewer's U+0085 draft shape in `ClauseIndexTest`.
+- m6 (minor, `BlankCheck.groupEnd`): in a CRLF draft an option group's highlight took in the carriage return of
+  its last line. Fixed: `groupEnd` steps back over it. Test: `HighlightOffsetTest` (the group's raw text ends
+  `- [X] two` with no carriage return).
+- m7 (minor, bidirectional controls in the page): declined, for lack of room under the cap: replacing U+202A to
+  U+202E and U+2066 to U+2069 in `HtmlReport.escape` with a visible `[U+202E]`, plus a test, needs about 7 lines
+  and 6 were left. The text review already prints them as Java escapes; the page can still show a reordered
+  line, but no draft text can become markup (the escaping is unchanged).
+- m8 (minor, `Main`): error lines skipped the ASCII escaping. Fixed: they go through `TextReport.ascii`, now
+  public. Test: `MainTest` (a NUL in the path prints as `\u0000`).
+- m9 (minor, `HtmlReport`): the title and heading carried the folder as typed, a full local path when one was
+  given. Fixed: only its last name element (`Path.getFileName`), or the name as given when there is none (a
+  root). Tests: `HtmlSafetyTest` (the full path is not on the page; the demo page's heading is
+  `Defined terms review: edited`). `docs/review.png` showed the old heading, so it is taken again from the commit
+  of these fixes; the last item of this entry records it.
+- m10 (minor, `Main`): a path the system does not accept (`review "a<b"` on Windows) printed a stack trace and
+  exited 1, the code for "the review found an ERROR". Fixed: `InvalidPathException` is caught with the read
+  errors, one line is printed and the exit code is 2. Test: `MainTest` (a path holding a NUL character, which no system accepts).
+  The reviewer's probes now print `review: Illegal char <<> at index 1: a<b` and exit 2.
+- m11 (minor, finding spans): the test is done, the guard is declined. `HighlightOffsetTest` gains a CRLF draft
+  with a byte order mark and a character outside the Basic Multilingual Plane (an emoji built from Java escapes),
+  and every highlight on it matches the raw text at its offset. The compact constructor in `Finding` was not
+  added, for lack of room; the review found no bad span on any of its probes.
+- m12 (minor, `HtmlReport`): no Content-Security-Policy. Fixed: the page has `<meta http-equiv=
+  "Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">`, and
+  `HtmlSafetyTest.assertSafe` asserts it on every page it reads. The review's further assertion, that only an
+  allowed list of tags and attributes appears, was not added, for lack of room.
+- m13 (minor, `.github/workflows/ci.yml`): the actions are pinned by tag (`checkout@v6`, `setup-java@v5`,
+  `upload-artifact@v6`), not by commit SHA. Declined: the workflow has never run, and pinning to a SHA needs the
+  SHAs read from GitHub, which this offline build does not fetch. Listed for whoever first runs the workflow.

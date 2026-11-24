@@ -44,8 +44,9 @@ public final class UseFinder {
                 Arrays.fill(skipped, definition.offset(), definition.offset() + definition.term().length(), true);
             }
         }
+        int table = CoverPage.tableStart(file);
         for (int start = 0; start < text.length(); start = Lines.end(text, start) + 1) {
-            if (CoverPage.inSignatureTable(file, start)) {
+            if (CoverPage.inSignatureTable(text, table, start)) {
                 Arrays.fill(skipped, start, Lines.end(text, start), true);
             }
         }
@@ -55,11 +56,12 @@ public final class UseFinder {
     /** One use for each link outside the skipped text. Every link's text is then skipped, so it is read once. */
     private static List<Use> linkUses(SourceFile file, List<String> terms, boolean[] skipped) {
         List<Use> uses = new ArrayList<>();
+        int[] lineStarts = Lines.starts(file.text());
         for (CoverLink link : file.links()) {
             int end = link.offset() + link.field().length();
             if (clear(skipped, link.offset(), end)) {
                 String term = termFor(link.field(), terms);
-                int line = Lines.number(file.text(), link.offset());
+                int line = Lines.number(lineStarts, link.offset());
                 uses.add(new Use(term, file.name(), link.offset(), link.field().length(), line,
                         term.equals(link.field()), true));
             }

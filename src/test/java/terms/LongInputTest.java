@@ -44,4 +44,22 @@ class LongInputTest {
         assertEquals(1, run.code(), "each copy defines its terms again in the same file, an ERROR");
         assertTrue(run.out().contains("\nSUMMARY ") && Files.size(folder.resolve("html/review.html")) > SIZE);
     }
+
+    /**
+     * Security review M4: a heading of more than 60 characters is no field, and a long Label: name is cut to 60
+     * characters in the terms index, so one row cannot pad every other row and the review stays near the draft's
+     * size. Before the fix this draft of 2,638 characters gave a review of 228,207 (86 times); after it, 13,682.
+     */
+    @Test
+    void theTextReviewStaysInProportionToADraftWithALongHeadingAndALongLabel(@TempDir Path folder) throws IOException {
+        StringBuilder cover = new StringBuilder("### " + "Long".repeat(500) + "\nv\n### Party\n");
+        cover.append(("Abcdefghij".repeat(4) + " ").repeat(3)).append("Name: v\n");
+        for (int i = 0; i < 50; i++) {
+            cover.append("### Q").append(i).append("\nv\n");
+        }
+        Files.writeString(folder.resolve("cover-page.md"), cover, StandardCharsets.UTF_8);
+        Files.writeString(folder.resolve("terms.md"), "1. x\n", StandardCharsets.UTF_8);
+        String out = MainTest.run("review", folder.toString()).out();
+        assertTrue(out.length() < 10 * cover.length() && out.contains("Abcdef...  cover-page.md "), out);
+    }
 }

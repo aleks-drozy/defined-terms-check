@@ -16,12 +16,15 @@ public final class Sentences {
 
     /** True when the word starting at wordStart starts a sentence. */
     public static boolean startsSentence(String text, int wordStart) {
-        return startsSentence(text, Lines.start(text, wordStart), wordStart);
+        return startsSentence(text, wordStart, firstWord(text, Lines.start(text, wordStart)));
     }
 
-    /** The same, for a caller that already knows where the word's line starts, so a long line is not searched. */
-    public static boolean startsSentence(String text, int lineStart, int wordStart) {
-        return afterSentenceMark(text, wordStart) || firstOnLine(text, lineStart, wordStart);
+    /**
+     * The same, for a caller that already knows where the first word of the line starts (firstWord below), so a
+     * line with many words is read once rather than once for every word.
+     */
+    public static boolean startsSentence(String text, int wordStart, int firstWord) {
+        return afterSentenceMark(text, wordStart) || wordStart <= firstWord;
     }
 
     /** True when the position is on a heading line: one to six # and a space at the start of the line. */
@@ -43,19 +46,23 @@ public final class Sentences {
         return i >= 0 && i < wordStart - 1 && ".?!:".indexOf(text.charAt(i)) >= 0;
     }
 
-    /** No letter or digit comes before the word on its line, apart from those inside markers. */
-    private static boolean firstOnLine(String text, int lineStart, int wordStart) {
+    /**
+     * The first letter or digit on the line that starts at lineStart, apart from those inside markers, or the line
+     * end when there is none. A word that starts there or before it is the first on its line. One matcher is reused.
+     */
+    public static int firstWord(String text, int lineStart) {
+        Matcher marker = MARKER.matcher(text);
+        int end = Lines.end(text, lineStart);
         int i = lineStart;
-        while (i < wordStart) {
-            Matcher marker = MARKER.matcher(text).region(i, wordStart);
-            if (marker.lookingAt()) {
+        while (i < end) {
+            if (marker.region(i, end).lookingAt()) {
                 i = marker.end();
             } else if (Character.isLetterOrDigit(text.charAt(i))) {
-                return false;
+                return i;
             } else {
                 i++;
             }
         }
-        return true;
+        return end;
     }
 }

@@ -29,10 +29,11 @@ public final class BrokenXrefCheck implements Check {
         List<Finding> findings = new ArrayList<>();
         for (SourceFile file : input.agreement().files()) {
             Matcher reference = REFERENCE.matcher(file.text());
+            int table = CoverPage.tableStart(file);
             while (reference.find()) {
                 String number = reference.group(1);
                 String letter = reference.group(2);
-                boolean skipped = CoverPage.inSignatureTable(file, reference.start());
+                boolean skipped = CoverPage.inSignatureTable(file.text(), table, reference.start());
                 if (!skipped && !input.clauses().exists(number, letter)) {
                     findings.add(input.finding(IssueCode.BROKEN_XREF, Severity.ERROR, file.name(), reference.start(),
                             reference.end(), reference.group(), detail(input, number, letter)));

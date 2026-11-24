@@ -2,6 +2,7 @@ package terms;
 
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import terms.check.Checker;
 import terms.check.IssueCode;
@@ -37,8 +38,9 @@ public final class Main {
     }
 
     /**
-     * Runs one command and returns the exit code: 0 success, 1 a review with an ERROR, 2 bad usage or a folder that
-     * cannot be read. No command runs the demo. Every line ends with a line feed, also on Windows.
+     * Runs one command and returns the exit code: 0 success, 1 a review with an ERROR, 2 bad usage, a path that is not
+     * valid, or a folder that cannot be read or written. No command runs the demo. Every line ends with a line feed,
+     * also on Windows, and an error line is ASCII like the reviews.
      */
     static int run(String[] args, PrintStream out) {
         String command = args.length == 0 ? "demo" : args[0];
@@ -60,8 +62,8 @@ public final class Main {
                 out.print(SampleOutput.clean());
                 return 0;
             }
-        } catch (DraftReadException | UncheckedIOException e) {
-            out.print(command + ": " + e.getMessage() + "\n");
+        } catch (DraftReadException | UncheckedIOException | InvalidPathException e) {
+            out.print(TextReport.ascii(command + ": " + e.getMessage() + "\n"));
             return 2;
         }
         if (command.equals("codes") && args.length == 1) {

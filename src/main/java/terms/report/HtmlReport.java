@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -15,28 +17,40 @@ import terms.read.SourceFile;
 
 /**
  * The HTML review: each file of the draft as written, HTML-escaped, with every finding highlighted, then the list of
- * issues linked to the highlights. One file with no script and nothing fetched from anywhere, so it opens offline.
+ * issues linked to the highlights. One file with no script and nothing fetched from anywhere, so it opens offline;
+ * its Content-Security-Policy says so to the browser too.
  */
 public final class HtmlReport {
+
+    /** The page may fetch nothing and run nothing: only its own inline style is allowed, should escaping ever fail. */
+    public static final String CSP = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';"
+            + " style-src 'unsafe-inline'\">\n";
 
     private HtmlReport() {
     }
 
-    /** Writes the page to this file as UTF-8, making its folder first. */
+    /**
+     * Writes the page to this file as UTF-8, making its folder first. A symbolic link in the file's place is refused,
+     * never written through, so the page cannot replace a file somewhere else.
+     */
     public static void write(Review review, Path file) {
         try {
             Files.createDirectories(file.toAbsolutePath().getParent());
-            Files.writeString(file, page(review), StandardCharsets.UTF_8);
+            Files.writeString(file, page(review), StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING, LinkOption.NOFOLLOW_LINKS);
         } catch (IOException e) {
-            throw new UncheckedIOException("cannot write " + file.toString().replace('\\', '/'), e);
+            String link = Files.isSymbolicLink(file) ? ", a symbolic link, which is never written through" : "";
+            throw new UncheckedIOException("cannot write " + file.toString().replace('\\', '/') + link, e);
         }
     }
 
     /** The page. Finding i of the review, counting from 1, has the anchor id fi and its pieces the class fi. */
     static String page(Review review) {
-        String name = escape(review.agreement().name());
+        // Only the folder's own name, so a page that is passed on does not show where the draft sits on this machine.
+        Path folder = Path.of(review.agreement().name()).getFileName();
+        String name = escape(folder == null ? review.agreement().name() : folder.toString());
         StringBuilder sb = new StringBuilder("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n");
-        sb.append("<title>Defined terms review: ").append(name).append("</title>\n")
+        sb.append(CSP).append("<title>Defined terms review: ").append(name).append("</title>\n")
                 .append("<style>pre{white-space:pre-wrap}</style>\n</head>\n<body>\n<h1>Defined terms review: ")
                 .append(name).append("</h1>\n<p>Not legal advice. Not an Irish precedent: the sample agreement is a")
                 .append(" US-style mutual NDA. Reads Markdown and plain text only; Word files are the first next")

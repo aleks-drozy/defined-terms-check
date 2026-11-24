@@ -56,6 +56,20 @@ class HighlightOffsetTest {
         assertTrue(html.contains("> &amp; Gamma</mark><mark class=\"f4\" id=\"f4\""), html);
     }
 
+    /**
+     * Security review m6 and m11: in a CRLF draft with a byte order mark and a character outside the BMP, every
+     * highlight is the raw text at its offset, and an option group's ends before its last line's carriage return.
+     */
+    @Test
+    void highlightsInACrLfDraftWithAByteOrderMarkAndAnEmojiCoverTheirTextAndNoCarriageReturn() {
+        String group = "- [x] one \uD83D\uDE00\r\n\r\n- [X] two";
+        String raw = "\uFEFF### A\r\nB: \r\n" + group + "\r\n\r\n### C\r\n[x \uD83D\uDE00] Section 9\r\n";
+        Review review = Checker.review(new Agreement("x", List.of(Normaliser.normalise("cover-page.md", raw))));
+        assertHighlightsMatch(review);
+        Finding f = review.findings().stream().filter(x -> x.detail().startsWith("2 of 2")).findFirst().orElseThrow();
+        assertEquals(group, raw.substring(f.offset(), f.offset() + f.length()));
+    }
+
     private static Finding finding(int offset, int length) {
         return new Finding(IssueCode.BLANK, Severity.ERROR, "terms.md", "top", offset, length, "s", "d");
     }

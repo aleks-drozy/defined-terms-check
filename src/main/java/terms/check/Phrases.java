@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import terms.structure.Sentences;
 
 /**
  * Steps 1 to 4 of the UNDEFINED phrase rule in USER_GUIDE.md: cuts the candidate phrases out of a normalised text.
@@ -17,12 +18,15 @@ public final class Phrases {
     private static final List<String> LINKING = List.of("of", "and", "the", "to", "for", "in");
     private static final int MAX_WORDS = 5;
 
-    /** One candidate: its words joined by single spaces, its span from its first to its last word, its line start. */
-    public record Phrase(String text, List<String> words, int start, int end, int lineStart) {
+    /**
+     * One candidate: its words joined by single spaces, its span from its first to its last word, its line start,
+     * and where the first word of its line starts (Sentences.firstWord).
+     */
+    public record Phrase(String text, List<String> words, int start, int end, int lineStart, int firstWord) {
     }
 
-    /** One word with any trailing 's or ' dropped, where it starts in the text, and where its line starts. */
-    private record Word(String text, int start, int lineStart) {
+    /** One word with any trailing 's or ' dropped, where it starts, and its line start and line's first word. */
+    private record Word(String text, int start, int lineStart, int firstWord) {
 
         boolean linking() {
             return LINKING.stream().anyMatch(text::equalsIgnoreCase);
@@ -47,14 +51,16 @@ public final class Phrases {
         Matcher match = WORD.matcher(text);
         int previousEnd = 0;
         int lineStart = 0;
+        int firstWord = Sentences.firstWord(text, 0);
         while (match.find()) {
-            // The line start is found in the gap since the last word, so a long line is read once.
+            // The line start and its first word are found once per line, so a long line is read once.
             String gap = text.substring(previousEnd, match.start());
             if (gap.indexOf('\n') >= 0) {
                 lineStart = previousEnd + gap.lastIndexOf('\n') + 1;
+                firstWord = Sentences.firstWord(text, lineStart);
             }
             // Step 1: a trailing 's or ' is dropped before anything else, so Party's is read as Party.
-            Word word = new Word(match.group().replaceFirst("'s?$", ""), match.start(), lineStart);
+            Word word = new Word(match.group().replaceFirst("'s?$", ""), match.start(), lineStart, firstWord);
             boolean joins = word.capitalised() || word.linking();
             boolean onlySpaces = gap.replace(" ", "").isEmpty();
             if (!joins || !onlySpaces) {
@@ -104,7 +110,8 @@ public final class Phrases {
             Word last = words.get(words.size() - 1);
             int end = last.start() + last.text().length();
             Word first = words.get(0);
-            phrases.add(new Phrase(String.join(" ", texts), texts, first.start(), end, first.lineStart()));
+            phrases.add(new Phrase(String.join(" ", texts), texts, first.start(), end, first.lineStart(),
+                    first.firstWord()));
         }
     }
 }

@@ -30,8 +30,9 @@ public final class UndefinedCheck implements Check {
         // Each phrase with its counted uses in reading order: files in name order, then position.
         Map<String, List<CountedUse>> countedByPhrase = new LinkedHashMap<>();
         for (SourceFile file : input.agreement().files()) {
+            int table = CoverPage.tableStart(file);
             for (Phrase phrase : Phrases.cut(file.text())) {
-                if (counts(input, file, phrase)) {
+                if (counts(input, file, table, phrase)) {
                     countedByPhrase.computeIfAbsent(phrase.text(), text -> new ArrayList<>())
                             .add(new CountedUse(file.name(), phrase));
                 }
@@ -70,11 +71,11 @@ public final class UndefinedCheck implements Check {
      * Step 5: a use counts unless it lies inside a definition, it is in the signature table, its first word starts
      * a sentence, or it is on a heading line.
      */
-    private static boolean counts(ReviewInput input, SourceFile file, Phrase phrase) {
+    private static boolean counts(ReviewInput input, SourceFile file, int table, Phrase phrase) {
         String text = file.text();
         return !insideDefinition(input, file, phrase)
-                && !CoverPage.inSignatureTable(file, phrase.start())
-                && !Sentences.startsSentence(text, phrase.lineStart(), phrase.start())
+                && !CoverPage.inSignatureTable(text, table, phrase.start())
+                && !Sentences.startsSentence(text, phrase.start(), phrase.firstWord())
                 && !Sentences.headingAt(text, phrase.lineStart());
     }
 

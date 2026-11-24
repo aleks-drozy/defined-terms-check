@@ -42,11 +42,15 @@ class ClauseIndexTest {
         assertFalse(INDEX.exists("2.2", "a"));
     }
 
+    /**
+     * Security review m5 added the line ends: only a line feed ends a line, as in Lines and Sentences, so 7. and (c)
+     * after U+0085 start nothing, while 3. before a CRLF line end starts clause 3.
+     */
     @Test
-    void aClauseNumberInAHeadingOrBeforeATabCountsAndALetterAfterParagraphOrClauseIsNoSubClause() {
+    void aClauseNumberInAHeadingBeforeATabOrACrLfCountsAndALetterAfterParagraphOrClauseOrU0085IsNoSubClause() {
         ClauseIndex index = index(Normaliser.normalise("terms.md", "## 1. Definitions\nText.\n2.\tReturn: (a) stop;"
-                + "\n\t(b) destroy, not under paragraph (d) or Clause (e).\n"));
-        assertEquals(List.of("1", "2"), index.clauses().stream().map(Clause::number).toList());
+                + "\n\t(b) destroy, not under paragraph (d) or Clause (e).\u00857. Text\u0085(c) x\n3.\r\n"));
+        assertEquals(List.of("1", "2", "3"), index.clauses().stream().map(Clause::number).toList());
         assertEquals(List.of("a", "b"), index.clauses().get(1).subLetters());
     }
 

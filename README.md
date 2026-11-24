@@ -152,7 +152,7 @@ edited draft.
 From `.\demo.cmd counts`:
 
 ```
-Java lines (non-blank, non-comment, src/main plus src/test): 3353 in 75 files (cap 3450)
+Java lines (non-blank, non-comment, src/main plus src/test): 3444 in 75 files (cap 3450)
 Longest line: 120 characters at src/main/java/terms/check/DefinedTwiceCheck.java:30 (limit 120)
 Largest class: 163 lines in src/test/java/terms/MetamorphicTest.java (limit 200)
 ```
@@ -162,7 +162,8 @@ Largest class: 163 lines in src/test/java/terms/MetamorphicTest.java (limit 200)
 Reading. Every `.md` and `.txt` file in the folder is read as UTF-8, in name order, and a file whose name starts
 with `cover-page` is the cover page. Curly quotes, non-breaking spaces, bold markers, HTML tags and `<label>`
 helper text are normalised in memory. An offset map leads from each normalised character back to the raw file,
-so every finding points at the text as written.
+so every finding points at the text as written. A symbolic link is never followed, and a file over 2 MB is
+refused before it is read.
 
 Structure. In a body document, a line that starts `5.` or `2.1` starts a numbered clause, and `(a)` marks a
 lettered sub-clause. On the cover page, each `###` heading and each `Label:` line is a field with a value,
@@ -179,7 +180,8 @@ warnings. `USED_BEFORE_DEFINED` is an empty slot whose test is disabled.
 HTML review. `--html` writes the draft as written, HTML-escaped, with each finding in a `<mark>` whose title
 gives the code, severity and detail. A finding inside another is nested in it, and two that overlap partly are
 drawn as adjacent pieces. The list of issues below the draft links to each highlight. The page has no script
-and loads nothing from anywhere.
+and loads nothing from anywhere, and its Content-Security-Policy tells the browser so. A `review.html` that is
+a symbolic link is refused, never written through.
 
 ## How the tests were checked
 
@@ -208,7 +210,8 @@ and loads nothing from anywhere.
   ```
 
 - `LongInputTest` reviews a generated draft of more than 200 KB, text and HTML, within a 30 second limit set wide
-  on purpose: it is there to catch runaway pattern matching, not to time the tool.
+  on purpose: it is there to catch runaway pattern matching, not to time the tool. It does not cover drafts
+  built to be slow (see Limits).
 - The clean control is the false-alarm check. Its review is committed as `expected/clean-control.report.txt`
   exactly as first printed, and `CleanControlGoldenTest` compares every run with it.
 - Disagreements between the checker and the expected findings are logged in `DECISIONS.md`, with which side
@@ -228,6 +231,9 @@ and loads nothing from anywhere.
   a quoted term wrapped inside its quotes is not a definition.
 - Blanks without brackets (underscores, `TBD`), clause titles written `Section 1. Definitions`, and references
   deeper than `N.N` are not read.
+- Drafts built to be slow: some 200 KB drafts made for the purpose take much longer than ordinary drafts,
+  about 8 minutes for the slowest measured. `USER_GUIDE.md` ("What it cannot see") and `DECISIONS.md` give the
+  shapes and measured times.
 - `KNOWN_GAP` lines: none in `expected/edited.delta.txt` at this commit.
 - Built and run on JDK 26 only. The workflow in `.github/workflows/ci.yml` has not been run.
 

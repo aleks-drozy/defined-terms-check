@@ -10,15 +10,18 @@ import terms.read.SourceFile;
 /** The numbered clauses of an agreement's body documents, as USER_GUIDE.md "Clauses" defines them. */
 public final class ClauseIndex {
 
-    /** "5." or "2.1" or "2.1." at the start of a line, after any heading marks, then a space, a tab or the line end. */
-    private static final Pattern CLAUSE_START = Pattern.compile("^(?:#{1,6} )?(\\d{1,4})\\.(\\d{1,4})?\\.?(?:[ \\t]|$)",
-            Pattern.MULTILINE);
+    /**
+     * "5." or "2.1" or "2.1." at the start of a line, after any heading marks, then a space, a tab or the line end.
+     * UNIX_LINES: only a line feed ends a line, as in Lines and Sentences; the line end may follow a carriage return.
+     */
+    private static final Pattern CLAUSE_START = Pattern.compile(
+            "^(?:#{1,6} )?(\\d{1,4})\\.(\\d{1,4})?\\.?(?:[ \\t]|\\r?$)", Pattern.MULTILINE | Pattern.UNIX_LINES);
     /**
      * One lower-case letter in round brackets at a line start or after a space or tab, unless the word before it
      * ends in paragraph, clause or section (any capitals), which names a sub-clause rather than starting one.
      */
     private static final Pattern SUB_LETTER = Pattern.compile(
-            "(?:^|(?<!(?i:paragraph|clause|section))[ \\t])\\(([a-z])\\)", Pattern.MULTILINE);
+            "(?:^|(?<!(?i:paragraph|clause|section))[ \\t])\\(([a-z])\\)", Pattern.MULTILINE | Pattern.UNIX_LINES);
 
     private final List<Clause> clauses;
 
@@ -61,6 +64,7 @@ public final class ClauseIndex {
     private static List<Clause> clausesOf(SourceFile file) {
         String text = file.text();
         List<MatchResult> starts = CLAUSE_START.matcher(text).results().toList();
+        int[] lineStarts = Lines.starts(text);
         List<Clause> clauses = new ArrayList<>();
         for (int i = 0; i < starts.size(); i++) {
             MatchResult start = starts.get(i);
@@ -68,7 +72,7 @@ public final class ClauseIndex {
             String number = start.group(2) == null ? start.group(1) : start.group(1) + "." + start.group(2);
             List<String> letters = SUB_LETTER.matcher(text).region(start.start(), end).results()
                     .map(letter -> letter.group(1)).distinct().toList();
-            int line = Lines.number(text, start.start());
+            int line = Lines.number(lineStarts, start.start());
             clauses.add(new Clause(file.name(), number, letters, start.start(), end, line));
         }
         return clauses;
