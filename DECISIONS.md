@@ -1200,3 +1200,59 @@ Screenshot taken again (spec section 10), because m9 changed the page heading th
   line as the HTML page shows it, while the escaping still holds and the text review prints them as escapes.
   Markdown only: no code, test or guide rule changed. The README tests (`ReadmeBlocksTest`,
   `ReadmeFirstScreenTest`, and `OracleCaseTest`, which reads the Limits section) ran in the checks of P7.
+
+### P6. The open items, restated with their state on 2026-11-26
+
+Earlier entries leave items for the manager, for Alex or for whoever first runs the workflow. Their state after
+this pass:
+
+1. m13, the workflow's movable major tags, listed for whoever first runs the workflow: done in P4.
+2. m7, bidirectional control characters on the HTML page: still declined in the code, for the reason m7 gives.
+   README Limits now says so (P5).
+3. S1, S2 and R26, the pom's display name, left to the manager and Alex: settled by "Orchestrator decision
+   2026-11-24: the pom's display name" above. The pom's `<name>` is `Defined Terms Check`, and the build prints
+   it. The acceptance step's note on the old name, under "Seen while checking", records its run at `5df11d5` and
+   is left as recorded.
+4. The cheat sheet, which the docs step left to a step of its own: done, as acceptance criterion 26 records. It is
+   kept outside this repo.
+5. R4, whether a link written with other capitals counts as a use for `UNUSED`, left for the manager to settle in
+   the guide: not settled. The code counts it, as point 3 of module M4 says, while `MISSING_COVER_FIELD` reports
+   the same link as naming no field. No sample finding depends on it. Settling it changes a guide rule and the behaviour,
+   so this pass leaves it.
+6. Module M8 and the test engineer step each stopped over its ceiling (33 and 38 lines) for the manager to decide. No
+   entry in this file records that decision. The build went on, every later step stayed under the hard cap of
+   3,450, and `StructureTest` enforces that cap (3444 now).
+7. R25, the author field of every commit: unchanged. History is not rewritten, and no email address is written
+   into the repo.
+8. Declined, with the reasons given where they stand, and unchanged: R14 (usage and error lines on standard
+   error), the rest of R30 (clause titles written `Section 1. Definitions`), the code change R34 suggested, the
+   `FILES` line of R43, and from the security review the remaining pairwise loops of its M3 and the reviewer's
+   three shapes in `LongInputTest`, the compact constructor of m11 and the allowed-tag assertion of m12. For the
+   security review's M3, m7, m11 and m12 the reason is room: 6 counted lines are left under the cap.
+9. `USED_BEFORE_DEFINED` is still an empty slot with a disabled test (P3), as the README says under "How it
+   works".
+
+For Alex to decide, none of them done here: the README role line and its draft lead-in; whether the git history
+is rewritten or squashed before any push, since it still holds the build plan and the wording P2 and P3 changed,
+and since commit ids in this file and the evidence would then break; a first run of the workflow, on a private
+copy first, before the README Limits line about it changes; and the phrase "legal applications team" (P2).
+
+### P7. Checks after the pass (2026-11-26)
+
+- Run in the repo after P1 to P5 were committed, one run at a time, `MAVEN_OPTS` `-Xmx512m`:
+  1. `.\mvnw.cmd -B "-DargLine=-Xmx512m" clean verify`: BUILD SUCCESS, `Tests run: 115, Failures: 0, Errors: 0,
+     Skipped: 1`, the same as before the pass. The skipped test is `UsedBeforeDefinedTest`, and the Surefire
+     report gives the P3 text as its reason. `StructureTest`, `ReadmeBlocksTest`, `ReadmeFirstScreenTest`,
+     `OracleCaseTest`, `AsciiSourceTest` and `UserGuideCoverageTest` passed.
+  2. `.\demo.cmd`: exit 0. Its output equals the output saved before the pass, byte for byte (`fc /b`), and so do
+     the two pages it writes, `report/edited/review.html` and `report/clean-control/review.html`.
+  3. `.\demo.cmd counts`: the same bytes as before the pass (`fc /b`), 3444 counted lines in 75 files (cap 3450).
+- The publish wording check, a company-name check and a check for both dashes, with the patterns typed on the
+  command line only, over every tracked file: no match apart from the ordinary words P2 lists and the record of
+  the removed file in P1. Every file this pass touched holds ASCII only, and no line it added uses a word the spec
+  bans. Each new commit message was read back with `git log --format=%B` and checked the same way.
+- `git remote -v` prints nothing. The repo has no tag, and none was added.
+- Free memory was read before every Maven, demo and java run of this pass, against a floor of 1,536 MB: 2885, 2822
+  and 2843 MB before the three runs before any edit, 2747 MB before the P3 counts run, then 2793, 2783 and 2985 MB
+  before the three runs above, so no run waited. Every reading is in `C:\scratch\round4-memory.log`, outside the
+  repo. The final `.\mvnw.cmd -B verify` ran after this entry was written.
