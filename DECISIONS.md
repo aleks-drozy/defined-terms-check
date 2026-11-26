@@ -190,7 +190,7 @@ ran (this repo unless the entry names a scratch folder).
 ### M1. Reader, normaliser and hygiene scans (2026-11-23)
 
 - `terms.read`: `SourceFile`, `CoverLink`, `Agreement`, `Normaliser`, `DraftReader` and `DraftReadException`, as
-  `docs/BUILD_PLAN.md` M1 gives them. Points the plan leaves open:
+  M1 of the build plan (kept outside this repo) gives them. Points the plan leaves open:
   1. `rawOffset[text.length()]` is `raw.length()`. `SourceFile.rawEnd(textEnd)` is the raw position just after
      the last kept character before `textEnd`, so a highlight of a term written `("**MNDA**")` stops before the
      closing bold marker, which `rawOffset[textEnd]` would take in. Later modules may use either.
@@ -261,9 +261,9 @@ ran (this repo unless the entry names a scratch folder).
 
 ### M3. Definitions and uses (2026-11-23)
 
-- `terms.define`: `Pattern`, `Definition`, `DefinitionFinder`, `Use` and `UseFinder`, as `docs/BUILD_PLAN.md` M3
-  gives them. Points the guide leaves open, each the plainest reading of "The three definition patterns" and
-  "Uses":
+- `terms.define`: `Pattern`, `Definition`, `DefinitionFinder`, `Use` and `UseFinder`, as M3 of the build plan
+  (kept outside this repo) gives them. Points the guide leaves open, each the plainest reading of "The three
+  definition patterns" and "Uses":
   1. Patterns 1 and 2 are two bounded regular expressions. The quoted term is a capital letter and at most 59
      more characters, none a quote or a line feed. `the` is matched in lower case only, with single spaces and no
      space inside the brackets, so `(The "Party")` and `( "Party")` are not recognised. `DefinitionFinder` writes
@@ -301,8 +301,8 @@ ran (this repo unless the entry names a scratch folder).
 ### M4. Checker and the definition checks (2026-11-23)
 
 - `terms.check`: `Finding` (with `key()`), `ReviewInput`, `Check`, `Review`, `Checker`, `UnusedCheck`,
-  `DefinedTwiceCheck` and `CaseCheck`, as `docs/BUILD_PLAN.md` M4 gives them. Points the guide leaves open, each the
-  plainest reading of its section:
+  `DefinedTwiceCheck` and `CaseCheck`, as M4 of the build plan (kept outside this repo) gives them. Points the
+  guide leaves open, each the plainest reading of its section:
   1. Checks build findings through `ReviewInput.finding`, which takes a start and end in the normalised text, takes
      the where with `Where.of` at the start, and maps the span to the raw file: `offset` is `rawOffset[start]` and
      `length` is `rawEnd(end) - offset`, so a term written `("**Term**")` is highlighted without its bold markers.
@@ -446,10 +446,11 @@ ran (this repo unless the entry names a scratch folder).
     `UNDEFINED` 2, `UNUSED` 2. No key repeats on either draft. The keys of the edited draft not in the clean
     control, marked `+`, and the clean control's not in the edited draft, marked `-`, sorted, equal the sorted
     lines of `expected/edited.delta.txt` (`diff` printed nothing; 12 lines).
-- Ceilings from here, the `counts` figure each step must end at or under, also written into `docs/BUILD_PLAN.md`:
-  M7 2,640 (budget 260); M8 2,850 (budget 210, 240 before the terms index cut); the test engineer's step 3,080
-  (budget 230: `OracleCaseTest`, `MetamorphicTest` with four relations, `LongInputTest`, no look-alike beyond the
-  minimums). That leaves 370 lines under the cap for the review fixes.
+- Ceilings from here, the `counts` figure each step must end at or under, also written into the build plan (in the
+  repo then, kept outside it since the publish-readiness pass): M7 2,640 (budget 260); M8 2,850 (budget 210, 240
+  before the terms index cut); the test engineer's step 3,080 (budget 230: `OracleCaseTest`, `MetamorphicTest`
+  with four relations, `LongInputTest`, no look-alike beyond the minimums). That leaves 370 lines under the cap
+  for the review fixes.
 - Next cuts, in this order. A step that is over its ceiling after one simplification applies them until it is at or
   under, and records each here. If it is still over after all of them, it stops and the manager decides.
   1. `NormaliserTest.plainTextIsUnchanged` (normaliser minimum 8; 9 cases now).
@@ -587,13 +588,13 @@ ran (this repo unless the entry names a scratch folder).
 ## Test engineer step (plan step 6, 2026-11-23)
 
 - Written by a test engineer agent that wrote no module in this repo, from spec sections 8, 9 (criteria 4, 6 and
-  10), 11 and 17 and `docs/BUILD_PLAN.md` ("Not in these modules"). Added: `OracleCaseTest`, `MetamorphicTest`
-  with relations M1, M2, M3 and M5, and `LongInputTest`, all in package `terms`. Nothing under `src/main` changed,
-  and no oracle file, draft, golden file, `USER_GUIDE.md` rule or stop-list entry was edited. No look-alike beyond
-  the section 11 minimums was added, as the build plan says. The minimums were already met (`@Test` methods,
-  `grep -c`): normaliser 8 of 8, structure 10 of 8, definition patterns 12 of 12, the seven check classes 25 of 14,
-  phrase rule 9 of 6 (`UndefinedPhraseTest`, also counted among the check classes), and the empty folder and non-UTF-8 cases in `ExitCodeTest` with `LongInputTest` for
-  robustness.
+  10), 11 and 17 and the build plan ("Not in these modules"; kept outside this repo). Added: `OracleCaseTest`,
+  `MetamorphicTest` with relations M1, M2, M3 and M5, and `LongInputTest`, all in package `terms`. Nothing under
+  `src/main` changed, and no oracle file, draft, golden file, `USER_GUIDE.md` rule or stop-list entry was edited.
+  No look-alike beyond the section 11 minimums was added, as the build plan says. The minimums were already met
+  (`@Test` methods, `grep -c`): normaliser 8 of 8, structure 10 of 8, definition patterns 12 of 12, the seven
+  check classes 25 of 14, phrase rule 9 of 6 (`UndefinedPhraseTest`, also counted among the check classes), and
+  the empty folder and non-UTF-8 cases in `ExitCodeTest` with `LongInputTest` for robustness.
 - Points the spec leaves open, each the plainest reading:
   1. `OracleCaseTest` compares finding keys as multisets: the edited draft's keys not in the clean control's give
      `+` lines, the reverse `-` lines, and the sorted result must equal the delta file's `+ ` and `- ` lines (`#`
@@ -894,8 +895,9 @@ Adversarial review:
   medians match `evidence/timings.txt`.
 - Checked: `.\mvnw.cmd -B verify` gave BUILD SUCCESS with 0 failures, 0 errors and 1 skipped
   (`UsedBeforeDefinedTest`). The spec's greps for criteria 17 to 21 gave the results the criteria ask for.
-- Left as it is: `docs/BUILD_PLAN.md` still says the screenshot is cut, as the plan stood at the time; this entry
-  supersedes that point. No cheat sheet was written in the repo (spec section 13: the vault, its own step).
+- Left as it is: the build plan (in the repo then, kept outside it since the publish-readiness pass) still says
+  the screenshot is cut, as the plan stood at the time; this entry supersedes that point. No cheat sheet was
+  written in the repo (spec section 13: the vault, its own step).
 
 ## Disagreement log
 
@@ -1102,3 +1104,28 @@ Screenshot taken again (spec section 10), because m9 changed the page heading th
   heading, the empty Jurisdiction label, "effective date" and "CC BY". The page's inline style still applies
   under the new Content-Security-Policy (long lines wrap). The main code in the commit that adds the image is
   that of `3d463c0`, so the picture matches it.
+
+## Publish-readiness pass (2026-11-26)
+
+- Run by an AI agent that wrote no module of this repo. The pass builds nothing new: it takes out of the repo what
+  points at the build's private notes, hardens the workflow file and settles the findings left open for it, with no
+  behaviour change. Nothing was pushed, no remote was added, no tag was moved and no history was rewritten.
+- Decision ids such as R2-D20, R2-D28, R2-D35, R2-D36 and R2-D38, plan step numbers such as "plan step 6" or "plan
+  section (d) step 11", and ground rule numbers such as "ground rule 22", refer to the build log and the plan kept
+  outside this repo. The build spec, cited by section number throughout this file, is kept outside this repo too.
+- Before any edit, at `c83e302`: `.\mvnw.cmd -B "-DargLine=-Xmx512m" verify` with `MAVEN_OPTS` `-Xmx512m` gave BUILD
+  SUCCESS, `Tests run: 115, Failures: 0, Errors: 0, Skipped: 1`; `.\demo.cmd counts` gave 3444 counted lines in 75
+  files (cap 3450); `.\demo.cmd` exited 0, and its output was saved outside the repo for the comparison at the end.
+
+### P1. The build plan is kept outside the repo (2026-11-26)
+
+- `docs/BUILD_PLAN.md`, the module plan the build manager wrote in plan step 2, was copied to a private store
+  outside this repo from the committed blob (`git show HEAD:docs/BUILD_PLAN.md` at `c83e302`), with a header added
+  above the copied text. `cmp` of the copied part against the blob found no difference. The file was then removed
+  with `git rm`; `docs/` keeps `review.png`. The plan stays in the git history; whether that history is rewritten
+  before any push is for Alex to decide.
+- Every reference to it was changed, 7 in this file. M1, M3 and M4 now say the classes are as M1 (M3, M4) of the
+  build plan (kept outside this repo) gives them, and the test engineer step cites the build plan's "Not in these
+  modules", kept outside this repo. The ceilings under "Size checkpoint" and the docs step's "Left as it is"
+  record the plan as a file in the repo, so they now say "the build plan (in the repo then, kept outside it since
+  the publish-readiness pass)". The README, the guide, the evidence files and the code never named the file.
