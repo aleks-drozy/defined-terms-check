@@ -210,7 +210,7 @@ ran (this repo unless the entry names a scratch folder).
   section 3, without `new HashMap` and `new HashSet`). The ASCII and determinism tests each have a case showing
   the scan finds a planted break.
 - `DeterminismRulesTest` also bans `Locale.getDefault`, and `.toLowerCase()` and `.toUpperCase()` with no
-  argument, because they read the default locale: ground rule 29 of the round 2 plan says main code reads no
+  argument, because they read the default locale: ground rule 29 of the build's plan says main code reads no
   default locale and a test checks it, and the failover-bench list covers only `String.format` and
   `formatted`. Use `toLowerCase(Locale.ROOT)` or `equalsIgnoreCase`. A banned name inside a comment is found
   too; the scan stays a plain text search.
@@ -862,8 +862,8 @@ Adversarial review:
   following spec section 12. No file under `src/main`, no draft, no oracle file, no golden file and no guide rule
   changed.
 - Screenshot: item 1 of the cut applied at the size checkpoint is taken back. Plan step 10 says this repo takes
-  its screenshot here, the brief for this step asked for it, and R2-D20 gives the reason (a recruiter will not
-  clone and run anything). The image adds no counted Java line. The cut was made at the 65 percent checkpoint,
+  its screenshot here, the brief for this step asked for it, and R2-D20 gives the reason (a reader of the
+  README will not clone and run anything). The image adds no counted Java line. The cut was made at the 65 percent checkpoint,
   not over the cap, and `counts` stays under the cap after this step (below).
 - Command, run in Windows PowerShell on 2026-11-23 from the repo root, straight after `.\demo.cmd` exited 0, with
   the working tree clean at commit `4e403716ddd494b873c6acc14a96cdf75af9a835`:
@@ -897,7 +897,7 @@ Adversarial review:
   (`UsedBeforeDefinedTest`). The spec's greps for criteria 17 to 21 gave the results the criteria ask for.
 - Left as it is: the build plan (in the repo then, kept outside it since the publish-readiness pass) still says
   the screenshot is cut, as the plan stood at the time; this entry supersedes that point. No cheat sheet was
-  written in the repo (spec section 13: the vault, its own step).
+  written in the repo (spec section 13 keeps it outside this repo, in a step of its own).
 
 ## Disagreement log
 
@@ -1129,3 +1129,27 @@ Screenshot taken again (spec section 10), because m9 changed the page heading th
   modules", kept outside this repo. The ceilings under "Size checkpoint" and the docs step's "Left as it is"
   record the plan as a file in the repo, so they now say "the build plan (in the repo then, kept outside it since
   the publish-readiness pass)". The README, the guide, the evidence files and the code never named the file.
+
+### P2. Wording that pointed at the private notes (2026-11-26)
+
+- The publish wording check (the patterns typed on the command line only, never written into the repo) was run
+  over every tracked file. Apart from the build plan (P1), it found four places, each changed here:
+  1. M1's note on `DeterminismRulesTest` named the private plan of the round. It now reads "ground rule 29 of the
+     build's plan", like the other plan references in this file.
+  2. The docs step gave R2-D20's reason for the screenshot in the words of the private notes. It now says a reader
+     of the README will not clone and run anything.
+  3. The same step's last bullet named the private notes store as the cheat sheet's place. It now says spec
+     section 13 keeps the cheat sheet outside this repo, in a step of its own.
+  4. `evidence/acceptance.txt` criterion 26 named the private notes store and the cheat sheet's path in it, and
+     listed the nine section names of spec section 13, two of which are the private notes' own headings. It now
+     says the cheat sheet exists outside this repo, at the path spec section 13 names, with the frontmatter of its
+     store, an H1 and a Last updated line, and a section for each of the nine items of spec section 13. The
+     recorded result, PASS, and the figure of 720 lines are unchanged; the block is one line shorter.
+- Every other match is an ordinary word and is left as it is: "applied", "apply" and "applies" in their usual
+  sense ("the spec's cut order was applied", "These apply after normalisation"), and "plan" for the build plan or
+  the plan kept outside this repo. The Common Paper text under `drafts/`, `oracle/NOTES.md`, `mvnw` and `mvnw.cmd`
+  hold the same ordinary words and are not edited.
+- Left as recorded: the docs step's "No cheat sheet was written in the repo" and acceptance criterion 22, which
+  checked that no cheat sheet file is tracked. Each is still true. The disabled test's text is P3.
+- Kept, with Alex to decide: the role line of the README and the lead-in above it that marks it a draft, and the
+  phrase "legal applications team" in the README and `USER_GUIDE.md`, which names who reads the output.

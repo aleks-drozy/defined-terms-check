@@ -174,10 +174,9 @@ Result: every criterion from 1 to 26 PASS, with metamorphic relations M4 and M6 
    59b71a58fa0170ae39bb1c13a0628b80de750a64) and the disagreement log.
 
 26. PASS
-   The vault cheat sheet cheat-sheets/defined-terms-check.md exists, 720 lines, with the vault frontmatter
-   (project, type, status, updated), an H1 and a Last updated line, and a section for each item of spec section 13:
-   what it does, where it came from, the contract primer, a core walk of five classes, the stories, questions that
-   will hurt, the role statement, say this only after you have done it, and the drills. Read only, not changed.
+   The cheat sheet exists outside this repo, at the path spec section 13 names, 720 lines, with the frontmatter of
+   its store (project, type, status, updated), an H1 and a Last updated line, and a section for each of the nine
+   items of spec section 13. Read only, not changed.
 
 
 Seen while checking, not criteria:
