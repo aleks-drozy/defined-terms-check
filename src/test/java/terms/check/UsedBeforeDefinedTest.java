@@ -10,7 +10,7 @@ import terms.read.DraftReader;
 
 class UsedBeforeDefinedTest {
 
-    @Disabled("Left for Alex to write by hand: USED_BEFORE_DEFINED. See the cheat sheet, drill 1.")
+    @Disabled("A practice exercise left unimplemented on purpose.")
     @Test
     void firesAtTheFirstUseOfATermUsedBeforeItsDefinitionWithCoverPageFieldsExempt() {
         // used-first: Fees is used in clause 1 and defined in clause 2; the cover page names the Effective Date

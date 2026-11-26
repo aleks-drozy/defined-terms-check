@@ -1153,3 +1153,16 @@ Screenshot taken again (spec section 10), because m9 changed the page heading th
   checked that no cheat sheet file is tracked. Each is still true. The disabled test's text is P3.
 - Kept, with Alex to decide: the role line of the README and the lead-in above it that marks it a draft, and the
   phrase "legal applications team" in the README and `USER_GUIDE.md`, which names who reads the output.
+
+### P3. The drill test message names no missing file (2026-11-26)
+
+- The `@Disabled` text of `UsedBeforeDefinedTest`, the one skipped test, pointed readers at a cheat sheet that is
+  not in the repo. Only the string literal on line 13 changed, to "A practice exercise left unimplemented on
+  purpose.", so no line was added or removed. No other change: the test body and its two drafts under
+  `src/test/drafts/used-before-defined/` are as they were, and `UsedBeforeDefinedCheck` is still the empty slot.
+- `.\demo.cmd counts` after the edit printed the same bytes as before the pass (`fc /b`): 3444 counted lines in 75
+  files, longest line 120 characters, largest class 163 lines, so the README numbers block and its drift test
+  still hold. Free memory was read before the run.
+- M5 point 5, which says the test is disabled with the message the plan gave, and `evidence/acceptance.txt`
+  criterion 1, which calls the skipped class the hand-written slot, record their own steps and are left as they
+  are.
