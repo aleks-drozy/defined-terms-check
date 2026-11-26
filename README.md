@@ -234,6 +234,8 @@ a symbolic link is refused, never written through.
 - Drafts built to be slow: some 200 KB drafts made for the purpose take much longer than ordinary drafts,
   about 8 minutes for the slowest measured. `USER_GUIDE.md` ("What it cannot see") and `DECISIONS.md` give the
   shapes and measured times.
+- Bidirectional control characters in a draft can reorder a line as the HTML page shows it. The escaping still
+  holds, so no draft text becomes markup, and the text review prints them as escapes.
 - `KNOWN_GAP` lines: none in `expected/edited.delta.txt` at this commit.
 - Built and run on JDK 26 only. The workflow in `.github/workflows/ci.yml` has not been run.
 

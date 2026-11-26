@@ -1192,3 +1192,11 @@ Screenshot taken again (spec section 10), because m9 changed the page heading th
   `evidence/timings.txt` section 6 records it as it was on 2026-11-23, with movable major tags, and is left as
   recorded.
 - The workflow has still never run. README Limits says so, and that line changes only after a first green run.
+
+### P5. README Limits name the declined m7 (2026-11-26)
+
+- m7 under "Security review findings 2026-11-24" was declined for lack of room under the cap, and the README did
+  not say so. Its Limits section now has one line more: bidirectional control characters in a draft can reorder a
+  line as the HTML page shows it, while the escaping still holds and the text review prints them as escapes.
+  Markdown only: no code, test or guide rule changed. The README tests (`ReadmeBlocksTest`,
+  `ReadmeFirstScreenTest`, and `OracleCaseTest`, which reads the Limits section) ran in the checks of P7.
