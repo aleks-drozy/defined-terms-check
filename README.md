@@ -23,7 +23,6 @@ What this shows:
 - an exit code a document workflow can stop on
 - Java and JUnit 5
 
-Role (a draft for Alex to confirm before publishing):
 Commissioned by Alex. Researched, chosen, designed, written and tested by AI agents.
 
 ## How to run
