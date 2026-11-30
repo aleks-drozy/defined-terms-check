@@ -236,7 +236,7 @@ a symbolic link is refused, never written through.
 - Bidirectional control characters in a draft can reorder a line as the HTML page shows it. The escaping still
   holds, so no draft text becomes markup, and the text review prints them as escapes.
 - `KNOWN_GAP` lines: none in `expected/edited.delta.txt` at this commit.
-- Built and run on JDK 26 only. The workflow in `.github/workflows/ci.yml` has not been run.
+- Built and run on JDK 26 locally. The workflow in `.github/workflows/ci.yml` first ran on GitHub Actions on 2026-11-30 and passed on Ubuntu and Windows.
 
 ## Licence
 
